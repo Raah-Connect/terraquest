@@ -1,5 +1,5 @@
-/-  *turf, mild=mist-2
-/+  *turf
+/-  *terraquest, mild=mist-2
+/+  *terraquest
 =<
 |%
 ++  name  %mist
@@ -8,7 +8,7 @@
 +$  grit  ^grit
 +$  vrit  ^vrit
 +$  goal  ^goal
-+$  foam  ^foam  :: from sur/turf
++$  foam  ^foam  :: from sur/terraquest
 +$  voam  foam-all
 ++  urck  ^urck
 ++  ugrt  ^ugrt
@@ -20,8 +20,8 @@
 +$  rock  $+  mist-rock  [%3 =stir-ids core]
 +$  rock-v  _-:*rock
 +$  core
-  $:  ctid=(unit turf-id)  :: current turf-id
-      ttid=(unit turf-id)  :: target turf-id
+  $:  ctid=(unit terraquest-id)  :: current terraquest-id
+      ttid=(unit terraquest-id)  :: target terraquest-id
       port-offer=(unit port-offer)
       =avatar
   ==
@@ -36,7 +36,7 @@
   $%(vrit:mild grit)
 +$  cur-grit-v  rock-v
 +$  cur-grit
-  $%  [%set-ctid turf-id=(unit turf-id)]
+  $%  [%set-ctid terraquest-id=(unit terraquest-id)]
       [%set-avatar =avatar]
       [%set-nick nick=(unit @t)]
       [%set-color color=@ux]
@@ -44,8 +44,8 @@
       [%del-thing index=@ud]
       [%set-thing index=@ud =thing]
       [%port-offered port-offer]
-      [%accept-port-offer for=turf-id]
-      [%reject-port-offer for=turf-id]
+      [%accept-port-offer for=terraquest-id]
+      [%reject-port-offer for=terraquest-id]
       [%clear-port-offer ~]
   ==
 +$  grits  (list grit)
@@ -67,20 +67,20 @@
   $%  cur-grit
       [%add-thing-from-closet =form-id]
       [%update-things-from-closet ~]
-      [%port-accepted for=turf-id]
-      [%port-rejected for=turf-id]
-      [%kicked for=turf-id]
+      [%port-accepted for=terraquest-id]
+      [%port-rejected for=terraquest-id]
+      [%kicked for=terraquest-id]
       [%export-self port-offer]
   ==
 +$  goals  (list goal)
 :: 
 +$  roar
   $%  [%port-offer-accept port-offer]
-      [%port-offer-reject of=turf-id from=portal-id]
-      [%turf-join =turf-id]
-      [%turf-exit =turf-id]
-      [%turf-gone =turf-id]
-      [%kicked =turf-id]
+      [%port-offer-reject of=terraquest-id from=portal-id]
+      [%terraquest-join =terraquest-id]
+      [%terraquest-exit =terraquest-id]
+      [%terraquest-gone =terraquest-id]
+      [%kicked =terraquest-id]
   ==
 +$  roars  (list roar)
 ::
@@ -94,7 +94,7 @@
   =*  core  +>.rock
   =*  avatar  avatar.rock
   ?-  -.grit
-    %set-ctid  core(ctid turf-id.grit)
+    %set-ctid  core(ctid terraquest-id.grit)
     %set-avatar  core(avatar avatar.grit)
     %set-nick  core(nick.avatar nick.grit)
     %set-color  core(color.body.avatar color.grit)

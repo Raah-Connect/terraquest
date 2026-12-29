@@ -8,7 +8,7 @@ import {
   onMount,
 } from 'solid-js';
 import { equalsV, makeImage, maxV, minV, roundV, vec2 } from 'lib/utils.js';
-import { getVariationWithIndex } from 'lib/turf.js';
+import { getVariationWithIndex } from 'lib/terraquest.js';
 
 export default function OffsetInput(props) {
   const state = useState();

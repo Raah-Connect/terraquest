@@ -1,7 +1,7 @@
-/-  *turf, pond
-/+  *turf
+/-  *terraquest, pond
+/+  *terraquest
 |%
-+$  ap-ctx  [=turf =ship fx-ctx]
++$  ap-ctx  [=terraquest =ship fx-ctx]
 +$  con-ctx  [=comp ap-ctx]
 ++  get-effects
   |=  ctx=con-ctx
@@ -88,9 +88,9 @@
       %bump
         ?.  ?=(%bump -.trigger.ctx)  %.n
         ?:  =(`shade-id.ctx init-id.ctx)  %.n
-        ?~  comp=(get-comp-by-shade-id turf.ctx shade-id.ctx)
+        ?~  comp=(get-comp-by-shade-id terraquest.ctx shade-id.ctx)
           %.n
-        (is-thing-collidable turf.ctx (comp-to-thing u.comp))
+        (is-thing-collidable terraquest.ctx (comp-to-thing u.comp))
       %move
         ?.  ?=(%move -.trigger.ctx)  %.n
         =/  is-self  =(`shade-id.ctx init-id.ctx)
@@ -131,7 +131,7 @@
       ==
     %port
       :-  ~
-      =/  portal  (~(gut by portals.deed.turf) portal-id.effect ~)
+      =/  portal  (~(gut by portals.deed.terraquest) portal-id.effect ~)
       ?~  portal  ~
       ?~  at.portal  ~
       [%add-port-offer ship portal-id.effect]~
@@ -187,7 +187,7 @@
     %yell
       =/  pos  (resolve-fx-loc ctx loc.effect)
       ?~  pos  `~
-      =/  shade-ids  (get-shade-ids turf.ctx u.pos)
+      =/  shade-ids  (get-shade-ids terraquest.ctx u.pos)
       :-  ~
       %+  turn  shade-ids
       |=  sid=^shade-id
@@ -244,11 +244,11 @@
     ~
   ?-  -.u.abs-tar
     %player
-      ?~  plr=(~(gut by players.ephemera.turf) ship.u.abs-tar ~)
+      ?~  plr=(~(gut by players.ephemera.terraquest) ship.u.abs-tar ~)
         ~
       `[%.y plr]
     %item
-      ?~  shade=(~(gut by cave.plot.turf) shade-id.u.abs-tar ~)
+      ?~  shade=(~(gut by cave.plot.terraquest) shade-id.u.abs-tar ~)
         ~
       `[%.n shade]
   ==
@@ -258,7 +258,7 @@
   ^-  (unit shade)
   ?~  abs=(absolutize-item-target ctx tar)
     ~
-  (~(get by cave.plot.turf) u.abs)
+  (~(get by cave.plot.terraquest) u.abs)
 ++  resolve-fx-offset
   |=  [ctx=ap-ctx offset=fx-offset]
   ^-  svec2
@@ -439,7 +439,7 @@
   ^-  (unit shade-id)
   ?~  pos=(resolve-fx-loc ctx loc)
     ~
-  =/  space  (get-space spaces.plot.turf.ctx u.pos)
+  =/  space  (get-space spaces.plot.terraquest.ctx u.pos)
   ?~  shades.space
     tile.space
   `i.shades.space

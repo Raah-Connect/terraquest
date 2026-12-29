@@ -4,7 +4,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
 import * as api from 'lib/api.js';
 import {
-  clampToTurf,
+  clampToTerraQuest,
   delPortal,
   delShade,
   delShadeFromSpace,
@@ -19,21 +19,21 @@ import {
   getThingsAtPos,
   getThingsAtPosByFormId,
   getTileId,
-  isInTurf,
+  isInTerraQuest,
   isSpaceFormType,
   jabBySpaces,
-} from 'lib/turf.js';
-import { jClone, turfIdToPath, vec2, vecToStr } from 'lib/utils.js';
+} from 'lib/terraquest.js';
+import { jClone, terraquestIdToPath, vec2, vecToStr } from 'lib/utils.js';
 import { applyEffect, getEffectsByComp, trig } from 'lib/effects.js';
 import { filterGoal, getPool } from 'lib/pool.js';
 
-function getTurfGrid(turf) {
+function getTerraQuestGrid(terraquest) {
   const grid = [];
-  for (let i = turf.offset.x; i < turf.offset.x + turf.size.x; i++) {
+  for (let i = terraquest.offset.x; i < terraquest.offset.x + terraquest.size.x; i++) {
     const col = [];
     grid.push(col);
-    for (let j = turf.offset.y; j < turf.offset.y + turf.size.y; j++) {
-      const space = turf.spaces[[i, j].join(',')];
+    for (let j = terraquest.offset.y; j < terraquest.offset.y + terraquest.size.y; j++) {
+      const space = terraquest.spaces[[i, j].join(',')];
       if (space) {
         col.push(jClone(space));
       } else {
@@ -93,15 +93,15 @@ export class Pond { // we use a class so we can put it inside a store without ge
       filters,
     };
     const wash = (update, grits, ...args) => {
-      update((turf) => {
-        if (!turf?.id) return { ...turf, id };
-        return turf;
+      update((terraquest) => {
+        if (!terraquest?.id) return { ...terraquest, id };
+        return terraquest;
       });
-      washTurf(update, grits, ...args);
+      washTerraQuest(update, grits, ...args);
     };
     const hydrate = (rock) => {
       if (rock) rock.id = id;
-      return js.turf(rock);
+      return js.terraquest(rock);
     };
     const apiSendWave = (...args) => {
       return api.sendPondWave(id, ...args);
@@ -112,13 +112,13 @@ export class Pond { // we use a class so we can put it inside a store without ge
     // this._grid = createMemo(() => {
     //   if (!this.ether) return null;
     //   if (!this.ether.offset) return null;
-    //   return getTurfGrid(this.ether);
+    //   return getTerraQuestGrid(this.ether);
     // });
     this.sub = null;
     this.subscribe();
   }
 
-  get turf() {
+  get terraquest() {
     return this._.real;
   }
 
@@ -188,118 +188,118 @@ export class Pond { // we use a class so we can put it inside a store without ge
 }
 
 const pondGrits = {
-  'set-name': (turf, arg) => {
-    turf.name = arg.name;
+  'set-name': (terraquest, arg) => {
+    terraquest.name = arg.name;
   },
-  'set-back': (turf, arg) => {
-    turf.back = arg;
+  'set-back': (terraquest, arg) => {
+    terraquest.back = arg;
   },
-  'set-autoconfirm-dinks': (turf, arg) => {
-    turf.autoconfirmDinks = arg.confirm;
+  'set-autoconfirm-dinks': (terraquest, arg) => {
+    terraquest.autoconfirmDinks = arg.confirm;
   },
-  'size-turf': (turf, arg) => {
-    turf.offset = arg.offset;
-    turf.size = arg.size;
-    Object.values(turf.players).forEach((player) => {
-      const newPos = clampToTurf(turf, player.pos);
+  'size-terraquest': (terraquest, arg) => {
+    terraquest.offset = arg.offset;
+    terraquest.size = arg.size;
+    Object.values(terraquest.players).forEach((player) => {
+      const newPos = clampToTerraQuest(terraquest, player.pos);
       player.pos.x = newPos.x;
       player.pos.y = newPos.y;
     });
-    fillEmptySpace(turf, '/grass');
+    fillEmptySpace(terraquest, '/grass');
   },
-  'add-form': (turf, arg) => {
+  'add-form': (terraquest, arg) => {
     const { formId, form } = arg;
-    turf.skye[formId] = form;
+    terraquest.skye[formId] = form;
   },
-  'del-form': (turf, arg) => {
+  'del-form': (terraquest, arg) => {
     const { formId } = arg;
-    const form = getForm(turf, formId);
-    Object.entries(turf.cave).forEach(([shadeId, shade]) => {
-      if (shade.formId === formId) delShade(turf, Number(shadeId));
+    const form = getForm(terraquest, formId);
+    Object.entries(terraquest.cave).forEach(([shadeId, shade]) => {
+      if (shade.formId === formId) delShade(terraquest, Number(shadeId));
     });
     if (!form || form.type === 'tile') {
-      Object.entries(turf.spaces).forEach(([pos, space]) => {
+      Object.entries(terraquest.spaces).forEach(([pos, space]) => {
         if (space.tile && space.tile.formId === formId) {
           space.tile = null;
         }
       });
     }
-    delete turf.skye[formId];
+    delete terraquest.skye[formId];
   },
-  'add-shade': (turf, arg) => {
+  'add-shade': (terraquest, arg) => {
     const { pos, formId, variation } = arg;
     // commented out quitting on out-of-bounds because theoretically this could happen
     // and the backend allows it, so this would give us invalid state
-    // if (pos.x < turf.offset.x || pos.y < turf.offset.y) return;
+    // if (pos.x < terraquest.offset.x || pos.y < terraquest.offset.y) return;
     // if (
-    //   pos.x >= turf.offset.x + turf.size.x ||
-    //   pos.y >= turf.offset.y + turf.size.y
+    //   pos.x >= terraquest.offset.x + terraquest.size.x ||
+    //   pos.y >= terraquest.offset.y + terraquest.size.y
     // ) return;
-    const formType = getForm(turf, formId)?.type;
+    const formType = getForm(terraquest, formId)?.type;
     const newHusk = generateHusk(formId, variation);
     if (formType === 'tile') {
-      jabBySpaces(turf, pos, (space) => space.tile = turf.stuffCounter);
+      jabBySpaces(terraquest, pos, (space) => space.tile = terraquest.stuffCounter);
     } else if (formType == 'wall' || formType == 'item') {
       jabBySpaces(
-        turf,
+        terraquest,
         pos,
-        (space) => space.shades.unshift(turf.stuffCounter),
+        (space) => space.shades.unshift(terraquest.stuffCounter),
       );
     } else return;
-    turf.cave[turf.stuffCounter] = {
+    terraquest.cave[terraquest.stuffCounter] = {
       pos,
       ...newHusk,
     };
-    turf.stuffCounter++;
+    terraquest.stuffCounter++;
   },
-  'del-shade': (turf, arg) => {
-    delShade(turf, arg.shadeId);
+  'del-shade': (terraquest, arg) => {
+    delShade(terraquest, arg.shadeId);
   },
-  'move-shade': (turf, arg) => {
+  'move-shade': (terraquest, arg) => {
     const { shadeId, pos } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
-      const formType = getForm(turf, shade.formId)?.type;
+      const formType = getForm(terraquest, shade.formId)?.type;
       const oldPos = shade.pos;
-      delShadeFromSpace(turf, shadeId, oldPos);
+      delShadeFromSpace(terraquest, shadeId, oldPos);
       if (formType === 'tile') {
-        jabBySpaces(turf, pos, (space) => space.tile = shadeId);
+        jabBySpaces(terraquest, pos, (space) => space.tile = shadeId);
       } else if (formType == 'wall' || formType == 'item') {
-        jabBySpaces(turf, pos, (space) => space.shades.unshift(shadeId));
+        jabBySpaces(terraquest, pos, (space) => space.shades.unshift(shadeId));
       } else return;
       shade.pos = pos;
     }
   },
-  'cycle-shade': (turf, arg) => {
+  'cycle-shade': (terraquest, arg) => {
     const { shadeId, amount } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
-      const form = getForm(turf, shade.formId);
+      const form = getForm(terraquest, shade.formId);
       if (form) {
         shade.variation = (shade.variation + amount) % form.variations.length;
       }
     }
   },
-  'set-shade-var': (turf, arg) => {
+  'set-shade-var': (terraquest, arg) => {
     const { shadeId, variation } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
-      const form = getForm(turf, shade.formId);
+      const form = getForm(terraquest, shade.formId);
       if (form) {
         shade.variation = variation % form.variations.length;
       }
     }
   },
-  'set-shade-fx': (turf, arg) => {
+  'set-shade-fx': (terraquest, arg) => {
     const { shadeId, fx } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
       shade.fx = fx;
     }
   },
-  'set-shade-effect': (turf, arg) => {
+  'set-shade-effect': (terraquest, arg) => {
     const { shadeId, trigger, effect } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
       const fx = shade.fx || [];
       const index = fx.findIndex((eff) => isEqual(eff.root, trigger));
@@ -315,217 +315,217 @@ const pondGrits = {
       shade.fx = fx;
     }
   },
-  'set-shade-collidable': (turf, arg) => {
+  'set-shade-collidable': (terraquest, arg) => {
     const { shadeId, collidable } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
       shade.collidable = collidable;
     }
   },
-  'set-shade-form-id': (turf, arg) => {
+  'set-shade-form-id': (terraquest, arg) => {
     const { shadeId, formId } = arg;
-    const shade = getShade(turf, shadeId);
+    const shade = getShade(terraquest, shadeId);
     if (shade) {
       const newHusk = generateHusk(formId, 0);
-      turf.cave[shadeId] = {
+      terraquest.cave[shadeId] = {
         pos: shade.pos,
         ...newHusk,
       };
     }
   },
-  'set-default-perm': (turf, arg) => {
+  'set-default-perm': (terraquest, arg) => {
     const { perm } = arg;
-    turf.perms.default = perm;
+    terraquest.perms.default = perm;
   },
-  'set-player-perm': (turf, arg) => {
+  'set-player-perm': (terraquest, arg) => {
     const { ship, perm } = arg;
-    turf.perms.except[ship] = perm;
+    terraquest.perms.except[ship] = perm;
   },
-  'del-player-perm': (turf, arg) => {
+  'del-player-perm': (terraquest, arg) => {
     const { ship } = arg;
-    delete turf.perms.except[ship];
+    delete terraquest.perms.except[ship];
   },
-  'set-gate': (turf, arg) => {
-    turf.gate = arg.gate;
+  'set-gate': (terraquest, arg) => {
+    terraquest.gate = arg.gate;
   },
-  'set-lunk': (turf, arg) => {
-    turf.lunk = arg.lunk;
+  'set-lunk': (terraquest, arg) => {
+    terraquest.lunk = arg.lunk;
   },
-  'add-dink': (turf, arg) => {
+  'add-dink': (terraquest, arg) => {
     const { portalId } = arg;
-    turf.dinks[portalId] = true;
+    terraquest.dinks[portalId] = true;
   },
-  'del-dink': (turf, arg) => {
+  'del-dink': (terraquest, arg) => {
     const { portalId } = arg;
-    delete turf.dinks[portalId];
+    delete terraquest.dinks[portalId];
   },
-  'add-portal': (turf, arg) => {
-    turf.portals[turf.stuffCounter] = {
+  'add-portal': (terraquest, arg) => {
+    terraquest.portals[terraquest.stuffCounter] = {
       outlet: null,
       for: arg.for,
       at: arg.at,
       pending: true,
     };
-    turf.stuffCounter++;
+    terraquest.stuffCounter++;
   },
-  'del-portal': (turf, arg) => {
-    delPortal(turf, arg.portalId);
+  'del-portal': (terraquest, arg) => {
+    delPortal(terraquest, arg.portalId);
   },
-  'set-portal-outlet': (turf, arg) => {
+  'set-portal-outlet': (terraquest, arg) => {
     const { portalId, outlet } = arg;
-    const portal = turf.portals[portalId];
+    const portal = terraquest.portals[portalId];
     if (portal) {
       portal.outlet = outlet;
     }
   },
-  'confirm-portal': (turf, arg) => {
+  'confirm-portal': (terraquest, arg) => {
     const { portalId } = arg;
-    const portal = turf.portals[portalId];
+    const portal = terraquest.portals[portalId];
     if (portal && portal.at != null) {
       portal.pending = false;
     }
   },
-  'revive-portal': (turf, arg) => {
+  'revive-portal': (terraquest, arg) => {
     const { portalId } = arg;
-    const portal = turf.portals[portalId];
+    const portal = terraquest.portals[portalId];
     if (portal && portal.at == null) {
       portal.pending = true;
     }
   },
-  'portal-confirmed': (turf, arg) => {
-    const portal = turf.portals[arg.from];
+  'portal-confirmed': (terraquest, arg) => {
+    const portal = terraquest.portals[arg.from];
     if (portal) {
       portal.at = arg.at;
       portal.pending = false;
     }
   },
-  'portal-discarded': (turf, arg) => {
-    const portal = turf.portals[arg.from];
+  'portal-discarded': (terraquest, arg) => {
+    const portal = terraquest.portals[arg.from];
     if (portal) {
       portal.at = null;
       portal.pending = false;
     }
   },
-  'chat': (turf, arg) => {
-    turf.chats.unshift(arg);
-    turf.chats = turf.chats.slice(0, 20);
+  'chat': (terraquest, arg) => {
+    terraquest.chats.unshift(arg);
+    terraquest.chats = terraquest.chats.slice(0, 20);
   },
-  'move': (turf, arg) => {
-    const player = turf.players[arg.ship];
+  'move': (terraquest, arg) => {
+    const player = terraquest.players[arg.ship];
     if (player) {
       player.pos.x = arg.pos.x;
       player.pos.y = arg.pos.y;
     }
   },
-  'face': (turf, arg) => {
-    const player = turf.players[arg.ship];
+  'face': (terraquest, arg) => {
+    const player = terraquest.players[arg.ship];
     if (player) {
       player.dir = arg.dir;
     }
   },
-  'set-avatar': (turf, arg) => {
-    const player = turf.players[arg.ship];
+  'set-avatar': (terraquest, arg) => {
+    const player = terraquest.players[arg.ship];
     if (player) {
       player.avatar = arg.avatar;
     }
   },
-  'add-port-offer': (turf, arg) => {
+  'add-port-offer': (terraquest, arg) => {
     const { ship, from } = arg;
-    turf.portOffers[ship] = from;
+    terraquest.portOffers[ship] = from;
   },
-  'nil-port-offer': (turf, arg) => {
+  'nil-port-offer': (terraquest, arg) => {
     const { ship } = arg;
-    turf.portOffers[ship] = null;
+    terraquest.portOffers[ship] = null;
   },
-  'del-port-offer': (turf, arg) => {
+  'del-port-offer': (terraquest, arg) => {
     const { ship } = arg;
-    delete turf.portOffers[ship];
+    delete terraquest.portOffers[ship];
   },
-  'add-port-req': (turf, arg) => {
+  'add-port-req': (terraquest, arg) => {
     const { ship, from, avatar } = arg;
     if (typeof from === 'number') {
-      turf.portReqs[ship] = { from, avatar };
+      terraquest.portReqs[ship] = { from, avatar };
     }
   },
-  'del-port-req': (turf, arg) => {
+  'del-port-req': (terraquest, arg) => {
     const { ship } = arg;
-    delete turf.portReqs[ship];
+    delete terraquest.portReqs[ship];
   },
-  'add-port-rec': (turf, arg) => {
+  'add-port-rec': (terraquest, arg) => {
     const { from, ship } = arg;
-    if (!turf.portRecs[from]) {
-      turf.portRecs[from] = [];
+    if (!terraquest.portRecs[from]) {
+      terraquest.portRecs[from] = [];
     }
-    if (!turf.portRecs[from].includes(ship)) {
-      turf.portRecs[from].push(ship);
+    if (!terraquest.portRecs[from].includes(ship)) {
+      terraquest.portRecs[from].push(ship);
     }
   },
-  'del-port-rec': (turf, arg) => {
+  'del-port-rec': (terraquest, arg) => {
     const { from, ship } = arg;
-    if (!turf.portRecs[from]) {
+    if (!terraquest.portRecs[from]) {
       return;
     }
-    turf.portRecs[from] = turf.portRecs[from].filter((s) => s !== ship);
+    terraquest.portRecs[from] = terraquest.portRecs[from].filter((s) => s !== ship);
   },
-  'del-port-recs': (turf, from) => {
-    delete turf.portRecs[from];
+  'del-port-recs': (terraquest, from) => {
+    delete terraquest.portRecs[from];
   },
-  'add-player': (turf, arg) => {
-    turf.players[arg.ship] = arg.player;
+  'add-player': (terraquest, arg) => {
+    terraquest.players[arg.ship] = arg.player;
   },
-  'del-player': (turf, arg) => {
-    delete turf.players[arg.ship];
+  'del-player': (terraquest, arg) => {
+    delete terraquest.players[arg.ship];
   },
-  'add-invite': (turf, arg) => {
+  'add-invite': (terraquest, arg) => {
     const { id, name, till } = arg;
-    turf.invites[arg.id] = { name, till };
+    terraquest.invites[arg.id] = { name, till };
   },
-  'del-invite': (turf, arg) => {
-    delete turf.invites[arg.id];
+  'del-invite': (terraquest, arg) => {
+    delete terraquest.invites[arg.id];
   },
 };
 
-export function washTurf(update, grits, src, wen) {
+export function washTerraQuest(update, grits, src, wen) {
   if (src && wen) {
-    update(produce((turf) => {
-      if (turf && turf.players[src]) {
-        turf.players[src].wake = wen ? new Date(wen) : null;
+    update(produce((terraquest) => {
+      if (terraquest && terraquest.players[src]) {
+        terraquest.players[src].wake = wen ? new Date(wen) : null;
       }
     }));
   }
   grits.forEach((grit) => {
-    update(_washTurf(grit));
+    update(_washTerraQuest(grit));
   });
 }
 
-export function _washTurf(grit) {
+export function _washTerraQuest(grit) {
   grit = cloneDeep(grit);
-  // console.log('washing a turf with grit', JSON.stringify(grit, null, 2))
+  // console.log('washing a terraquest with grit', JSON.stringify(grit, null, 2))
   switch (grit.type) {
     case 'noop':
     case 'wake':
-      return produce((turf) => js.turf(turf));
-    case 'del-turf':
+      return produce((terraquest) => js.terraquest(terraquest));
+    case 'del-terraquest':
       return null;
-    case 'set-turf':
-      return reconcile((turf) => {
-        const newTurf = {
-          id: turf?.id,
+    case 'set-terraquest':
+      return reconcile((terraquest) => {
+        const newTerraQuest = {
+          id: terraquest?.id,
           ...grit.arg,
         };
-        return js.turf(newTurf);
+        return js.terraquest(newTerraQuest);
       });
     case 'ping-player':
-      return produce((turf) => js.turf(turf));
+      return produce((terraquest) => js.terraquest(terraquest));
     default:
-      return produce((turf) => {
+      return produce((terraquest) => {
         if (pondGrits[grit.type]) {
-          if (turf) {
-            pondGrits[grit.type](turf, grit.arg);
-            js.turf(turf);
+          if (terraquest) {
+            pondGrits[grit.type](terraquest, grit.arg);
+            js.terraquest(terraquest);
           } else {
             console.warn(
-              `Could not apply grit of type: ${grit.type} to ${turf} turf`,
+              `Could not apply grit of type: ${grit.type} to ${terraquest} terraquest`,
             );
           }
         } else {
@@ -539,7 +539,7 @@ export class PondEvent extends Event {
   constructor(name, event, id, options = {}) {
     super(`pond-${name}` + (event?.type ? '-' + event.type : ''), options);
     this[name] = event;
-    this.turfId = id;
+    this.terraquestId = id;
   }
 }
 
@@ -548,10 +548,10 @@ export class PondEvent extends Event {
 // returns false if goal is rejected
 // otherwise, returns the goal (possibly modified)
 const preFilters = {
-  'add-shade': (turf, goal) => {
+  'add-shade': (terraquest, goal) => {
     const { pos, formId, variation } = goal.arg;
-    if (!isInTurf(turf, pos)) return false;
-    const dupsOfForm = getThingsAtPosByFormId(turf, pos, formId)
+    if (!isInTerraQuest(terraquest, pos)) return false;
+    const dupsOfForm = getThingsAtPosByFormId(terraquest, pos, formId)
       .filter((thing) =>
         thing.form.type === 'wall' || thing.variation === variation
       );
@@ -572,11 +572,11 @@ const preFilters = {
 //   goals: Array<goal>, // what sub-goals does this trigger?
 // }
 const filters = {
-  'atomic': (turf, goal, top) => {
+  'atomic': (terraquest, goal, top) => {
     const { goals: argGoals } = goal.arg;
     let roars = [], grits = [], goals = [];
     for (const goal of argGoals) {
-      const res = filterGoal(filters, turf, goal, top);
+      const res = filterGoal(filters, terraquest, goal, top);
       if (res.roars.length + res.grits.length + res.goals.length === 0) {
         return [];
       }
@@ -595,20 +595,20 @@ const filters = {
     // }
     return { roars, grits, goals };
   },
-  'grit': (turf, goal) => {
+  'grit': (terraquest, goal) => {
     return [goal.arg.grit];
   },
-  'add-shade': (turf, goal) => {
+  'add-shade': (terraquest, goal) => {
     const { pos, formId, isGate } = goal.arg;
-    const formType = getForm(turf, formId)?.type;
+    const formType = getForm(terraquest, formId)?.type;
     if (!isSpaceFormType(formType)) return [];
-    goal.arg.pos = clampToTurf(turf, pos);
+    goal.arg.pos = clampToTerraQuest(terraquest, pos);
     const goals = [];
     if (isGate) {
-      goals.push({ type: 'set-gate', arg: { gate: turf.stuffCounter } });
+      goals.push({ type: 'set-gate', arg: { gate: terraquest.stuffCounter } });
     }
     if (formType === 'tile') {
-      const tileId = getTileId(turf, goal.arg.pos);
+      const tileId = getTileId(terraquest, goal.arg.pos);
       if (tileId != null) {
         goals.push({
           type: 'del-shade',
@@ -622,28 +622,28 @@ const filters = {
       goals,
     };
   },
-  'del-shade': (turf, goal) => {
+  'del-shade': (terraquest, goal) => {
     const { shadeId } = goal.arg;
     const goals = [];
-    if (shadeId === turf.gate) {
+    if (shadeId === terraquest.gate) {
       goals.push({ type: 'set-gate', arg: { gate: null } });
     }
     return { roars: [], grits: [goal], goals };
   },
-  'move-shade': (turf, goal) => {
+  'move-shade': (terraquest, goal) => {
     const { pos, shadeId, collide, smooth } = goal.arg;
-    const shade = getShade(turf, shadeId);
-    const formType = getForm(turf, shade?.formId)?.type;
+    const shade = getShade(terraquest, shadeId);
+    const formType = getForm(terraquest, shade?.formId)?.type;
     if (!isSpaceFormType(formType)) return [];
-    goal.arg.pos = clampToTurf(turf, pos);
+    goal.arg.pos = clampToTerraQuest(terraquest, pos);
     if (goal.arg.pos.equals(shade.pos)) return [];
 
-    if (collide && getCollisionForShade(turf, goal.arg.pos)) {
+    if (collide && getCollisionForShade(terraquest, goal.arg.pos)) {
       return {
         roars: [],
         grits: [],
         goals: pullTriggerAtPos(
-          turf,
+          terraquest,
           our,
           trig('bump'),
           goal.arg.pos,
@@ -653,11 +653,11 @@ const filters = {
     }
     const grits = [goal];
     const trigger = trig('move', shade.pos, goal.arg.pos, collide, smooth);
-    const leave = pullTriggerAtPos(turf, our, trigger, shade.pos, shadeId);
-    const step = pullTriggerAtPos(turf, our, trigger, goal.arg.pos, shadeId);
+    const leave = pullTriggerAtPos(terraquest, our, trigger, shade.pos, shadeId);
+    const step = pullTriggerAtPos(terraquest, our, trigger, goal.arg.pos, shadeId);
     const goals = [...leave, ...step];
     if (formType === 'tile') {
-      const tileId = getTileId(turf, goal.arg.pos);
+      const tileId = getTileId(terraquest, goal.arg.pos);
       if (tileId != null) {
         goals.unshift({
           type: 'del-shade',
@@ -667,17 +667,17 @@ const filters = {
     }
     return { roars: [], grits, goals };
   },
-  'create-bridge': (turf, goal) => {
+  'create-bridge': (terraquest, goal) => {
     const { shade, trigger, portal } = goal.arg;
     const shadeExists = typeof shade !== 'object';
     const portalExists = typeof portal !== 'object';
     let shadeId, portalId;
     let goals = [];
-    shadeId = Number(shadeExists ? shade : turf.stuffCounter);
+    shadeId = Number(shadeExists ? shade : terraquest.stuffCounter);
     if (portalExists) {
       portalId = Number(portal);
     } else {
-      portalId = Number(turf.stuffCounter);
+      portalId = Number(terraquest.stuffCounter);
       if (!shadeExists) portalId++;
     }
     if (!shadeExists) {
@@ -722,18 +722,18 @@ const filters = {
       goals,
     };
   },
-  'move-to-entry': (turf, goal) => {
+  'move-to-entry': (terraquest, goal) => {
     return [{
       type: 'move',
       arg: {
         ship: our,
-        pos: getEntryPos(turf),
+        pos: getEntryPos(terraquest),
         collide: false,
         smooth: false,
       },
     }];
   },
-  'send-chat': (turf, goal) => {
+  'send-chat': (terraquest, goal) => {
     return [{
       type: 'chat',
       arg: {
@@ -743,30 +743,30 @@ const filters = {
       },
     }];
   },
-  'move': (turf, goal) => {
+  'move': (terraquest, goal) => {
     const { ship, pos, collide, smooth } = goal.arg;
-    const player = turf.players[ship];
+    const player = terraquest.players[ship];
     if (!player) return [];
-    const newPos = clampToTurf(turf, pos);
+    const newPos = clampToTerraQuest(terraquest, pos);
     if (newPos.equals(player.pos)) return [];
     goal.arg.pos = newPos;
-    if (collide && getCollision(turf, newPos)) {
+    if (collide && getCollision(terraquest, newPos)) {
       return {
         roars: [],
         grits: [],
-        goals: pullTriggerAtPos(turf, ship, trig('bump'), newPos),
+        goals: pullTriggerAtPos(terraquest, ship, trig('bump'), newPos),
       };
     }
     const grits = [goal];
     const trigger = trig('move', player.pos, newPos, collide, smooth);
-    const leave = pullTriggerAtPos(turf, ship, trigger, player.pos);
-    const step = pullTriggerAtPos(turf, ship, trigger, newPos);
+    const leave = pullTriggerAtPos(terraquest, ship, trigger, player.pos);
+    const step = pullTriggerAtPos(terraquest, ship, trigger, newPos);
     const goals = [...leave, ...step];
     return { roars: [], grits, goals };
   },
-  'add-port-offer': (turf, goal) => {
+  'add-port-offer': (terraquest, goal) => {
     const { ship, from } = goal.arg;
-    const portal = turf.portals?.[from];
+    const portal = terraquest.portals?.[from];
     if (!portal || !portal.at) return [];
     return {
       roars: [{
@@ -774,7 +774,7 @@ const filters = {
         arg: {
           ship,
           from,
-          for: turfIdToPath(portal.for),
+          for: terraquestIdToPath(portal.for),
           at: portal.at,
         },
       }],
@@ -782,38 +782,38 @@ const filters = {
       goals: [],
     };
   },
-  'click': (turf, goal) => {
+  'click': (terraquest, goal) => {
     return {
       roars: [],
       grits: [],
-      goals: pullTriggerOnShade(turf, our, trig('click'), goal.arg.shadeId),
+      goals: pullTriggerOnShade(terraquest, our, trig('click'), goal.arg.shadeId),
     };
   },
-  'interact': (turf, goal) => {
+  'interact': (terraquest, goal) => {
     return {
       roars: [],
       grits: [],
-      goals: pullTriggerOnShade(turf, our, trig('interact'), goal.arg.shadeId),
+      goals: pullTriggerOnShade(terraquest, our, trig('interact'), goal.arg.shadeId),
     };
   },
-  'tell': (turf, goal) => {
+  'tell': (terraquest, goal) => {
     return {
       roars: [],
       grits: [],
       goals: pullTriggerOnShade(
-        turf,
+        terraquest,
         our,
         trig('tell', goal.arg.msg),
         goal.arg.shadeId,
       ),
     };
   },
-  'pull-trigger': (turf, goal) => {
+  'pull-trigger': (terraquest, goal) => {
     return {
       roars: [],
       grits: [],
       goals: pullTriggerOnShade(
-        turf,
+        terraquest,
         our,
         goal.arg.trigger,
         goal.arg.shadeId,
@@ -821,9 +821,9 @@ const filters = {
       ),
     };
   },
-  'apply-effect': (turf, goal) => {
+  'apply-effect': (terraquest, goal) => {
     const res = applyEffect({
-      turf,
+      terraquest,
       ship: our,
       trigger: goal.arg.trigger,
       shadeId: goal.arg.shadeId,
@@ -837,22 +837,22 @@ const filters = {
 };
 
 // returns a list of goals
-function pullTriggerAtPos(turf, ship, trigger, pos, initId) {
-  const comps = getThingsAtPos(turf, pos);
-  return pullTriggerOnComps(turf, ship, trigger, comps, initId);
+function pullTriggerAtPos(terraquest, ship, trigger, pos, initId) {
+  const comps = getThingsAtPos(terraquest, pos);
+  return pullTriggerOnComps(terraquest, ship, trigger, comps, initId);
 }
 
 // returns a list of goals
-function pullTriggerOnShade(turf, ship, trigger, shadeId, initId) {
-  const comp = getShadeWithForm(turf, shadeId);
+function pullTriggerOnShade(terraquest, ship, trigger, shadeId, initId) {
+  const comp = getShadeWithForm(terraquest, shadeId);
   if (!comp) return [];
-  return pullTriggerOnComps(turf, ship, trigger, [comp], initId);
+  return pullTriggerOnComps(terraquest, ship, trigger, [comp], initId);
 }
 
 // returns a list of goals
-function pullTriggerOnComps(turf, ship, trigger, comps, initId) {
+function pullTriggerOnComps(terraquest, ship, trigger, comps, initId) {
   return comps.map((comp) => {
-    return getEffectsByComp(turf, comp, trigger, { ship, initId }).map(
+    return getEffectsByComp(terraquest, comp, trigger, { ship, initId }).map(
       (effect) => {
         return {
           type: 'apply-effect',
@@ -870,13 +870,13 @@ function pullTriggerOnComps(turf, ship, trigger, comps, initId) {
 
 // We mutate everything I guess!
 const js = {
-  turf(turf) {
-    // this.deepVec2(turf)
-    if (turf) {
-      turf.chats.forEach(this.chat.bind(this));
-      Object.values(turf.players).forEach(this.player.bind(this));
+  terraquest(terraquest) {
+    // this.deepVec2(terraquest)
+    if (terraquest) {
+      terraquest.chats.forEach(this.chat.bind(this));
+      Object.values(terraquest.players).forEach(this.player.bind(this));
     }
-    return turf;
+    return terraquest;
   },
   chat(chat) {
     chat.at = new Date(chat.at);

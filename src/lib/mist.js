@@ -2,7 +2,7 @@ import { createMemo, createResource, createSignal } from 'solid-js';
 import { produce } from 'solid-js/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as api from 'lib/api.js';
-import { generateHusk } from 'lib/turf';
+import { generateHusk } from 'lib/terraquest';
 import { hexToInt, jClone, vec2, vecToStr } from 'lib/utils';
 import { getPool } from 'lib/pool';
 import { Skye } from 'lib/skye';
@@ -19,7 +19,7 @@ export class Mist { // we use a class so we can put it inside a store without ge
       onNewRock: () => {
         if (this.waiting) {
           this.waiting = false;
-          if (!this.mist.currentTurfId) this.goHome();
+          if (!this.mist.currentTerraQuestId) this.goHome();
         }
       },
       // preFilters,
@@ -89,10 +89,10 @@ export class Mist { // we use a class so we can put it inside a store without ge
     this.sendWave('set-ctid', null);
   }
 
-  acceptInvite(turfId, inviteId) {
-    this.$possibleReturn(this.vapor?.currentTurfId);
+  acceptInvite(terraquestId, inviteId) {
+    this.$possibleReturn(this.vapor?.currentTerraQuestId);
     this.sendWave('export-self', {
-      for: turfId,
+      for: terraquestId,
       via: inviteId,
     });
   }
@@ -108,15 +108,15 @@ export class Mist { // we use a class so we can put it inside a store without ge
 
   acceptInviteCode(code) {
     const lastSlash = code.lastIndexOf('/');
-    const turfId = '/pond/' + code.substring(0, lastSlash);
+    const terraquestId = '/pond/' + code.substring(0, lastSlash);
     const inviteId = code.substring(lastSlash + 1);
-    console.log('accepting invite:', turfId, inviteId);
-    this.acceptInvite(turfId, inviteId);
+    console.log('accepting invite:', terraquestId, inviteId);
+    this.acceptInvite(terraquestId, inviteId);
   }
 
   acceptPortOffer(portOffer) {
     if (portOffer) {
-      this.$possibleReturn(this.vapor?.currentTurfId);
+      this.$possibleReturn(this.vapor?.currentTerraQuestId);
       this.sendWave('accept-port-offer', portOffer.for);
     }
   }
@@ -157,8 +157,8 @@ export class Mist { // we use a class so we can put it inside a store without ge
 }
 
 const mistGrits = {
-  'set-ctid': (mist, turfId) => {
-    mist.currentTurfId = turfId;
+  'set-ctid': (mist, terraquestId) => {
+    mist.currentTerraQuestId = terraquestId;
   },
   'set-avatar': (mist, avatar) => {
     mist.avatar = avatar;
@@ -180,22 +180,22 @@ const mistGrits = {
   },
   'port-offered': (mist, portOffer) => {
     mist.portOffer = portOffer;
-    mist.targetTurfId = null;
+    mist.targetTerraQuestId = null;
   },
-  'accept-port-offer': (mist, turfId) => {
-    mist.targetTurfId = turfId;
+  'accept-port-offer': (mist, terraquestId) => {
+    mist.targetTerraQuestId = terraquestId;
     mist.portOffer = null;
   },
-  'reject-port-offer': (mist, turfId) => {
-    if (mist.portOffer?.for === turfId) {
+  'reject-port-offer': (mist, terraquestId) => {
+    if (mist.portOffer?.for === terraquestId) {
       mist.portOffer = null;
     }
-    if (mist.targetTurfId === turfId) {
-      mist.targetTurfId = null;
+    if (mist.targetTerraQuestId === terraquestId) {
+      mist.targetTerraQuestId = null;
     }
   },
   'clear-port-offer': (mist, _) => {
-    mist.targetTurfId = null;
+    mist.targetTerraQuestId = null;
     mist.portOffer = null;
   },
 };

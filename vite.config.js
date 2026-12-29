@@ -22,10 +22,10 @@ export default ({ mode }) => {
 
   return defineConfig({
     plugins: [
-      urbitPlugin({ base: 'turf', target: SHIP_URL, secure: false }),
+      urbitPlugin({ base: 'terraquest', target: SHIP_URL, secure: false }),
       solidPlugin(),
     ],
-    base: '/apps/turf/',
+    base: '/apps/terraquest/',
     resolve: {
       alias: {
         '~': path.resolve('./src'),

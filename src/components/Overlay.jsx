@@ -54,7 +54,7 @@ export default function Overlay() {
                 class='pointer-events-auto'
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={() => state.mist.goHome()}
-                tooltip='Return to Your Turf'
+                tooltip='Return to Your TerraQuest'
               >
                 <img src={home} class='w-4 h-4 my-0.5' />
               </SmallButton>
@@ -63,7 +63,7 @@ export default function Overlay() {
               class='pointer-events-auto'
               onMouseDown={(e) => e.stopPropagation()}
               onClick={() => state.goToGate()}
-              tooltip='Return to Turf Entrypoint'
+              tooltip='Return to TerraQuest Entrypoint'
             >
               <img src={gate} class='w-4 h-4 my-0.5' />
             </SmallButton>

@@ -3,22 +3,22 @@ import { createStore } from 'solid-js/store';
 import uniq from 'lodash/uniq';
 import isEqual from 'lodash/isEqual';
 import { useState } from 'stores/state.jsx';
-import { getShade } from 'lib/turf.js';
+import { getShade } from 'lib/terraquest.js';
 import { TileIndicator } from './tileIndicator.js';
 
 export class TileIndicators extends Phaser.GameObjects.Container {
-  constructor(scene, turfId) {
+  constructor(scene, terraquestId) {
     const state = useState();
     super(scene, 0, 0);
     this.s = state;
-    this.turfId = turfId;
+    this.terraquestId = terraquestId;
     this.secondaries = {};
 
     // this.setDepth(this.offset.y + this.size.y + 20);
     this.updateIndicators();
     this.mainIndicator = new TileIndicator(
       scene,
-      turfId,
+      terraquestId,
       () => this.s.editor.selectedShadeId,
     );
     this.add(this.mainIndicator);
@@ -27,7 +27,7 @@ export class TileIndicators extends Phaser.GameObjects.Container {
   }
 
   get t() {
-    return state.ponds[this.turfId]?.ether;
+    return state.ponds[this.terraquestId]?.ether;
   }
   get shade() {
     if (this.s.editor.selectedShadeId != null) {
@@ -55,7 +55,7 @@ export class TileIndicators extends Phaser.GameObjects.Container {
           const colors = state.editor.selectedShadeColors[shadeIdOrPos];
           indicator = this.secondaries[shadeIdOrPos] = new TileIndicator(
             this.scene,
-            this.turfId,
+            this.terraquestId,
             () => shadeIdOrPos,
             {
               colors,

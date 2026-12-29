@@ -10,7 +10,7 @@
 =/  scry-path=path
   (snoc `path`[%players c-id] %noun)
 ;<  players=(set ship)  bind:m
-  (scry (set ship) %gx %turf scry-path)
+  (scry (set ship) %gx %terraquest scry-path)
 ?.  (~(has in players) noob)
-  (strand-fail %not-in-turf ~)
+  (strand-fail %not-in-terraquest ~)
 (pure:m !>(~))

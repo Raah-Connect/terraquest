@@ -1,4 +1,4 @@
-/+  vita-client, dejs=turf-dejs
+/+  vita-client, dejs=terraquest-dejs
 |_  act=action:vita-client
   ++  grow
     |%

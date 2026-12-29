@@ -11,7 +11,7 @@ function App() {
     <StateProvider>
       <PhoneProvider>
         <Routes>
-          <Route path='/apps/turf/' component={MainScreen} />
+          <Route path='/apps/terraquest/' component={MainScreen} />
         </Routes>
       </PhoneProvider>
     </StateProvider>

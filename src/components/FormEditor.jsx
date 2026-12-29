@@ -17,7 +17,7 @@ import {
   processImageFiles,
   vec2,
 } from 'lib/utils.js';
-import { isSpecialFormId } from 'lib/turf.js';
+import { isSpecialFormId } from 'lib/terraquest.js';
 import mapValues from 'lodash/mapValues';
 import { useState } from 'stores/state.jsx';
 import Heading from '@/Heading.jsx';

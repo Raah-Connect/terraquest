@@ -23,7 +23,7 @@ import {
   swapAxes,
   tintImage,
   truncateString,
-  turfIdToName,
+  terraquestIdToName,
   vec2,
   vecToStr,
 } from 'lib/utils.js';
@@ -32,9 +32,9 @@ import {
   getShadeWithForm,
   getSpace,
   getWallVariationAtPos,
-  isInTurf,
-} from 'lib/turf.js';
-import { extractPlayerSprites, extractSkyeSprites } from 'lib/turf.js';
+  isInTerraQuest,
+} from 'lib/terraquest.js';
+import { extractPlayerSprites, extractSkyeSprites } from 'lib/terraquest.js';
 import { getEffectsByShadeId, newFxRootCondition, trig } from 'lib/effects.js';
 import { Player } from './player.js';
 import { Shade } from './shade.js';
@@ -177,14 +177,14 @@ function loadImageUnsafe(id, url, config = {}) {
 }
 
 let lastClickedShadeId = null;
-function createShade(shade, id, turf, initData) {
+function createShade(shade, id, terraquest, initData) {
   const isTile = state.e?.skye?.[shade.formId]?.type === 'tile';
   const sprite = new Shade(
     scene,
     shade,
     id,
-    turf,
-    getIndexDepthMod(turf, id, shade.pos),
+    terraquest,
+    getIndexDepthMod(terraquest, id, shade.pos),
     initData,
   );
   sprite.id = id;
@@ -222,7 +222,7 @@ function createShade(shade, id, turf, initData) {
       const form = state.e.skye[shade().formId];
       const variation = form?.variations?.[shade().variation];
       sprite.depthMod = 0;
-      sprite.indexDepthMod = getIndexDepthMod(turf, id, shade().pos);
+      sprite.indexDepthMod = getIndexDepthMod(terraquest, id, shade().pos);
       if (form?.type === 'tile') {
         earth.add(sprite);
         earth.sort('depth');
@@ -392,7 +392,7 @@ function createShade(shade, id, turf, initData) {
       if (portEffect) {
         const portal = state.e.portals[portEffect.arg];
         if (portal) {
-          addText(turfIdToName(portal.for));
+          addText(terraquestIdToName(portal.for));
         }
       } else if (readEffect) {
         addText(readEffect.arg.text);
@@ -560,7 +560,7 @@ export function startPhaser(_owner, _container) {
             // posSelectCallback = null;
           } else {
             if (state.editor.editing && state.editor.pointer) {
-              if (gameObjects.length === 0 && !isInTurf(state.e, pos)) {
+              if (gameObjects.length === 0 && !isInTerraQuest(state.e, pos)) {
                 state.deselectShade();
               }
             }
@@ -681,8 +681,8 @@ export function startPhaser(_owner, _container) {
         addGritListener('pond-fakeGrit-chat', (e) => {
           if (e.fakeGrit.arg.from === our) chat(e.fakeGrit.arg);
         });
-        addGritListener('pond-roar-effect-seem', ({ roar, turfId }) => {
-          if (turfId !== state.c.id) return;
+        addGritListener('pond-roar-effect-seem', ({ roar, terraquestId }) => {
+          if (terraquestId !== state.c.id) return;
           shades[roar.shadeId]?.seemVariation(roar.arg);
         });
       }
@@ -751,11 +751,11 @@ export function startPhaser(_owner, _container) {
         state.player,
         JSON.stringify(state.e?.size),
         JSON.stringify(state.e?.offset),
-      ], (_, __, _lastTurfId) => {
-        destroyCurrentTurf();
+      ], (_, __, _lastTerraQuestId) => {
+        destroyCurrentTerraQuest();
         if (loader.state === 'ready') {
           if (readyToRender()) {
-            initTurf(state.e, state.player);
+            initTerraQuest(state.e, state.player);
             initShades(state.e);
             initPlayers(state.e);
             initShadePreview(state.e);
@@ -804,12 +804,12 @@ export function startPhaser(_owner, _container) {
     return Promise.all(promises);
   }
 
-  function loadPlayerSprites(turf) {
-    const sprites = extractPlayerSprites(turf.id, turf.players);
+  function loadPlayerSprites(terraquest) {
+    const sprites = extractPlayerSprites(terraquest.id, terraquest.players);
     return loadSprites(sprites);
   }
 
-  function destroyCurrentTurf() {
+  function destroyCurrentTerraQuest() {
     window.player = player = null;
     window.players = players = {};
     window.shades = shades = {};
@@ -817,23 +817,23 @@ export function startPhaser(_owner, _container) {
     preview = null;
     game.scene.start(scene);
   }
-  window.destroyTurf = destroyCurrentTurf;
-  function initTurf(turf, _player) {
+  window.destroyTerraQuest = destroyCurrentTerraQuest;
+  function initTerraQuest(terraquest, _player) {
     const bounds = {
-      x: turf.offset.x * turf.tileSize.x * factor,
-      y: turf.offset.y * turf.tileSize.y * factor,
-      w: turf.size.x * turf.tileSize.x * factor,
-      h: turf.size.y * turf.tileSize.y * factor,
+      x: terraquest.offset.x * terraquest.tileSize.x * factor,
+      y: terraquest.offset.y * terraquest.tileSize.y * factor,
+      w: terraquest.size.x * terraquest.tileSize.x * factor,
+      h: terraquest.size.y * terraquest.tileSize.y * factor,
     };
     setBounds = () => {
       const width = ~~cam.displayWidth;
       const height = ~~cam.displayHeight;
       // adjust the viewport bounds if level is smaller
       const buffer = {
-        l: turf.tileSize.x * factor * 4,
-        t: turf.tileSize.y * factor * 3,
-        r: turf.tileSize.x * factor * 4,
-        b: turf.tileSize.y * factor * 1,
+        l: terraquest.tileSize.x * factor * 4,
+        t: terraquest.tileSize.y * factor * 3,
+        r: terraquest.tileSize.x * factor * 4,
+        b: terraquest.tileSize.y * factor * 1,
       };
       const bbounds = {
         x: bounds.x +
@@ -849,26 +849,26 @@ export function startPhaser(_owner, _container) {
     createEffect(() => {
       setGameSize();
     });
-    console.log('init turf tile layer', turf);
+    console.log('init terraquest tile layer', terraquest);
 
     window.earth = earth = scene.add.container();
     window.flats = flats = scene.add.container();
     window.stand = stand = scene.add.container();
-    window.resizer = new Resizer(scene, turf.id);
-    window.buttonHint = new ButtonHint(scene, turf.id);
-    window.tileIndicators = new TileIndicators(scene, turf.id);
+    window.resizer = new Resizer(scene, terraquest.id);
+    window.buttonHint = new ButtonHint(scene, terraquest.id);
+    window.tileIndicators = new TileIndicators(scene, terraquest.id);
     game.input.keyboard.preventDefault = false;
   }
 
-  function initPlayers(turf) {
+  function initPlayers(terraquest) {
     console.log('init players');
-    if (turf) {
-      const ids = [...Object.keys(players), ...Object.keys(turf.players)];
+    if (terraquest) {
+      const ids = [...Object.keys(players), ...Object.keys(terraquest.players)];
       ids.forEach((id) => {
         const playerObject = players[id];
-        const playerData = turf.players[id];
+        const playerData = terraquest.players[id];
         if (!playerObject) {
-          const thisPlayer = new Player(scene, turf.id, id, loadPlayerSprites);
+          const thisPlayer = new Player(scene, terraquest.id, id, loadPlayerSprites);
           stand.add(thisPlayer);
           if (id === our) {
             window.player = player = thisPlayer;
@@ -885,23 +885,23 @@ export function startPhaser(_owner, _container) {
     }
   }
 
-  function initShades(turf) {
+  function initShades(terraquest) {
     console.log('init shades');
-    if (turf) {
+    if (terraquest) {
       const ids = uniq([
         ...Object.keys(shades),
-        ...Object.keys(turf.cave),
+        ...Object.keys(terraquest.cave),
       ]).map(Number);
       ids.forEach((id) => {
         const shadeObject = shades[id];
-        const shadeData = turf.cave[id];
+        const shadeData = terraquest.cave[id];
         function destroyShade() {
           shades[id].destroy();
           delete shades[id];
         }
         function makeShade(pos, actionQueue = []) {
-          if (isInTurf(turf, shadeData.pos)) {
-            shades[id] = createShade(shadeData, id, turf, {
+          if (isInTerraQuest(terraquest, shadeData.pos)) {
+            shades[id] = createShade(shadeData, id, terraquest, {
               pos,
               actionQueue,
             });
@@ -930,8 +930,8 @@ export function startPhaser(_owner, _container) {
     stand.sort('depth');
   }
 
-  function initShadePreview(turf) {
-    preview = new Preview(scene, turf.id);
+  function initShadePreview(terraquest) {
+    preview = new Preview(scene, terraquest.id);
   }
 }
 

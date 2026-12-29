@@ -1,5 +1,5 @@
-/-  *turf, pond, mist
-/+  *turf, *effects, vita-client
+/-  *terraquest, pond, mist
+/+  *terraquest, *effects, vita-client
 |%
 :: +$  [=bowl:gall =rock:pond top=?]
 ++  filter-mist-foam
@@ -26,9 +26,9 @@
   :: ~&  "filtering mist goal {<?@(goal goal -.goal)>}, top: {<top>}"
   ?+  -.goal  `~[goal]~
     %set-ctid
-      ?:  =(ctid.rock turf-id.goal)  ``~
+      ?:  =(ctid.rock terraquest-id.goal)  ``~
       :-  ?~  ctid.rock  ~
-          [%turf-exit u.ctid.rock]~
+          [%terraquest-exit u.ctid.rock]~
       ~[goal]~
     %add-thing-from-closet
       =/  form  (~(get by closet) form-id.goal)
@@ -91,12 +91,12 @@
       :_  `~
       ?.  =(ship.for.goal src.bowl)  ~
       ?.  =(`for.goal ctid.rock)  ~
-      [%turf-join for.goal]~
+      [%terraquest-join for.goal]~
     ?(%port-rejected %kicked)
       ?.  =(ship.for.goal src.bowl)  ``~
       ?.  =(`for.goal ctid.rock)  ``~
       :-  ?:  ?=(%port-rejected -.goal)
-            [%turf-gone for.goal]~
+            [%terraquest-gone for.goal]~
           [%kicked for.goal]~
       :-  ~
       [%set-ctid ~]~
@@ -120,19 +120,19 @@
   :: ~&  "filtering pond goal {<?@(goal goal -.goal)>}, top: {<top>}"
   :: ~&  "filtering pond goal {<-.goal>}, top: {<top>}"
   :: ~&  "filtering pond goal {<goal>}, top: {<top>}"
-  =/  uturf  turf.rock
-  ?~  uturf
+  =/  uterraquest  terraquest.rock
+  ?~  uterraquest
     ?+  goal  ``~
-      [%set-turf *]
+      [%set-terraquest *]
         ?.  =(our.bowl src.bowl)
           ``~
         `~[goal]~
     ==
-  =*  turf  u.uturf
+  =*  terraquest  u.uterraquest
   =/  perm  (required-perm:pond -.goal)
-  ?:  &(top !(has-perm turf our.bowl src.bowl perm))
+  ?:  &(top !(has-perm terraquest our.bowl src.bowl perm))
     ``~
-  =/  src-is-admin  (has-perm turf our.bowl src.bowl %admin)
+  =/  src-is-admin  (has-perm terraquest our.bowl src.bowl %admin)
   ?+  -.goal  `~[goal]~
     %atomic
     :: todo: fix this so that it actually does things in order
@@ -161,58 +161,58 @@
     %grit  `~[grit.goal]~
     %add-shade
       :-  ~
-      =/  form-type  (get-form-type turf form-id.goal)
+      =/  form-type  (get-form-type terraquest form-id.goal)
       ?~  form-type  `~
       ?.  ?=(space-form-type u.form-type)  `~
-      =/  pos  (clamp-pos pos.goal offset.plot.turf size.plot.turf)
+      =/  pos  (clamp-pos pos.goal offset.plot.terraquest size.plot.terraquest)
       :-  [goal(pos pos)]~
       =/  gate-goals=goals:pond
         ?.  is-gate.goal  ~
-        [%set-gate `stuff-counter.plot.turf]~
+        [%set-gate `stuff-counter.plot.terraquest]~
       =/  tile-goals=goals:pond
         ?.  ?=(%tile u.form-type)  ~
-        =/  space  (get-space spaces.plot.turf pos)
+        =/  space  (get-space spaces.plot.terraquest pos)
         ?~  tile.space  ~
         [%del-shade u.tile.space]~
       (weld gate-goals tile-goals)
     %del-shade
       :-  ~
       :-  [goal]~
-      ?.  =(`shade-id.goal gate.deed.turf)
+      ?.  =(`shade-id.goal gate.deed.terraquest)
         ~
       [%set-gate ~]~
     %move-shade
-      =/  shade  (~(gut by cave.plot.turf) shade-id.goal ~)
+      =/  shade  (~(gut by cave.plot.terraquest) shade-id.goal ~)
       ?~  shade  ``~
-      =/  form-type  (get-form-type turf form-id.shade)
+      =/  form-type  (get-form-type terraquest form-id.shade)
       ?~  form-type  ``~
       ?.  ?=(space-form-type u.form-type)  ``~
-      =/  pos  (clamp-pos pos.goal offset.plot.turf size.plot.turf)
+      =/  pos  (clamp-pos pos.goal offset.plot.terraquest size.plot.terraquest)
       ?:  =(pos pos.shade)  ``~
-      ?:  &(collide.goal (get-collidable-for-shade turf pos))
+      ?:  &(collide.goal (get-collidable-for-shade terraquest pos))
         =/  bump-goals=goals:pond
-          (pull-trigger-at-pos turf src.bowl bump+~ pos `shade-id.goal)
+          (pull-trigger-at-pos terraquest src.bowl bump+~ pos `shade-id.goal)
         ``bump-goals
       =/  grits=cur-grits:pond  [goal(pos pos)]~
       =/  =goals:pond
         ?.  ?=(%tile u.form-type)  ~
-        =/  space  (get-space spaces.plot.turf pos)
+        =/  space  (get-space spaces.plot.terraquest pos)
         ?~  tile.space  ~
         [%del-shade u.tile.space]~
       =/  =trigger
         [%move pos.shade pos collide.goal smooth.goal]
       =/  leave-goals
-        (pull-trigger-at-pos turf src.bowl trigger pos.shade `shade-id.goal)
+        (pull-trigger-at-pos terraquest src.bowl trigger pos.shade `shade-id.goal)
       =/  step-goals
-        (pull-trigger-at-pos turf src.bowl trigger pos `shade-id.goal)
+        (pull-trigger-at-pos terraquest src.bowl trigger pos `shade-id.goal)
       :+  ~  grits
       :(weld goals leave-goals step-goals)
     %set-default-perm
       :+  ~  ~[goal]
       ?.  ?=(%n perm.goal)  ~
-      %+  murn  ~(tap in ~(key by players.ephemera.turf))
+      %+  murn  ~(tap in ~(key by players.ephemera.terraquest))
       |=  =ship
-      ?:  (~(has by except.perms.deed.turf) ship)
+      ?:  (~(has by except.perms.deed.terraquest) ship)
         ~
       ?:  =(our.bowl ship)  ~
       `[%del-player ship]
@@ -223,36 +223,36 @@
       [%del-player ship.goal]~
     %del-player-perm
       :+  ~  ~[goal]
-      ?.  ?=(%n default.perms.deed.turf)  ~
+      ?.  ?=(%n default.perms.deed.terraquest)  ~
       ?:  =(our.bowl ship.goal)  ~
       [%del-player ship.goal]~
     %set-lunk
-      ?:  =(lunk.goal lunk.deed.turf)  ``~
+      ?:  =(lunk.goal lunk.deed.terraquest)  ``~
       :+  ~  [goal]~
       %-  murn  :_  same
       ^-  (list (unit cur-grit:pond))
-      :~  ?~  gate.deed.turf  ~
-          `[%set-shade-var u.gate.deed.turf ?~(lunk.goal 0 1)]
+      :~  ?~  gate.deed.terraquest  ~
+          `[%set-shade-var u.gate.deed.terraquest ?~(lunk.goal 0 1)]
           ::
-          ?~  gate.deed.turf  ~
+          ?~  gate.deed.terraquest  ~
           ?^  lunk.goal  ~
-          `[%set-shade-effect u.gate.deed.turf trigger+move+onto+~ ~]
+          `[%set-shade-effect u.gate.deed.terraquest trigger+move+onto+~ ~]
           ::
-          ?~  lunk.deed.turf  ~
+          ?~  lunk.deed.terraquest  ~
           ?~  +.goal  ~  :: don't del in this case to avoid infinite loop
-          `[%del-portal u.lunk.deed.turf loud=%.y]
+          `[%del-portal u.lunk.deed.terraquest loud=%.y]
       ==
     ::
     %create-bridge
       :: $:  %create-bridge
       ::     shade=?(shade-id add-shade-spec) 
       ::     trigger=root-condition
-      ::     portal=?(portal-id turf-id)
+      ::     portal=?(portal-id terraquest-id)
       :: ==
       =/  is-approved-dink
         ?^  portal.goal  %.n
-        ?.  (portal-is-dink turf portal.goal)  %.n
-        =/  portal  (~(gut by portals.deed.turf) portal.goal ~)
+        ?.  (portal-is-dink terraquest portal.goal)  %.n
+        =/  portal  (~(gut by portals.deed.terraquest) portal.goal ~)
         ?~  portal  %.n
         ?~  at.portal  %.n
         ?:  pending.portal  %.n
@@ -261,21 +261,21 @@
         ``~
       =/  shade-id
         ?@  shade.goal  shade.goal
-        stuff-counter.plot.turf
+        stuff-counter.plot.terraquest
       =/  portal-id
         ?@  portal.goal  portal.goal
         ?^  shade.goal  +(shade-id)
-        stuff-counter.plot.turf
+        stuff-counter.plot.terraquest
       =/  portal-valid
         ?^  portal.goal  %.y
-        =/  portal  (~(gut by portals.deed.turf) portal.goal ~)
+        =/  portal  (~(gut by portals.deed.terraquest) portal.goal ~)
         ?=(^ portal)
       =/  shade-valid
         ?^  shade.goal  %.y
-        =/  shade  (~(gut by cave.plot.turf) shade.goal ~)
+        =/  shade  (~(gut by cave.plot.terraquest) shade.goal ~)
         ?=(^ shade)
       =/  shade-is-gate
-        ?@  shade.goal  =(gate.deed.turf `shade.goal)
+        ?@  shade.goal  =(gate.deed.terraquest `shade.goal)
         is-gate.shade.goal
       ?.  &(portal-valid shade-valid)  ``~
       =/  =goals:pond
@@ -292,20 +292,20 @@
     %add-portal
       =/  is-link  !=((is-host our.bowl) (is-host ship.for.goal))
       =/  is-dink  &(is-link (gth ship.for.goal our.bowl))
-      =/  portal-id  stuff-counter.plot.turf
+      =/  portal-id  stuff-counter.plot.terraquest
       :-  ?^  at.goal  ~
           [%portal-request portal-id for.goal]~
       :-  [goal]~
       ?.  is-link  ~
       ?:  is-dink
         :-  [%add-dink portal-id]
-        ?.  |(autoconfirm-dinks.deed.turf =(our.bowl ~pandux))
+        ?.  |(autoconfirm-dinks.deed.terraquest =(our.bowl ~pandux))
           ~
         [%confirm-portal portal-id]~
       [%set-lunk `portal-id]~
     ::
     %del-portal
-      =/  portal  (~(gut by portals.deed.turf) portal-id.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) portal-id.goal ~)
       ?~  portal  ``~
       :-  ?.  loud.goal  ~
           ?~  at.portal
@@ -319,24 +319,24 @@
       ?.  is-link  ~
       ?:  is-dink
         [%del-dink portal-id.goal]~
-      ?.  (portal-is-lunk turf portal-id.goal)
+      ?.  (portal-is-lunk terraquest portal-id.goal)
         ~
       [%set-lunk ~]~
     %set-portal-outlet
-      =/  portal  (~(gut by portals.deed.turf) portal-id.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) portal-id.goal ~)
       ?~  portal  ``~
       :+  ~  [goal]~
       ?~  at.portal  ~
       ?.  pending.portal  ~
       [%confirm-portal portal-id.goal]~
     %confirm-portal
-      =/  portal  (~(gut by portals.deed.turf) portal-id.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) portal-id.goal ~)
       ?~  portal  ``~
       ?~  at.portal  ``~
       :-  [%portal-confirm from=portal-id.goal for.portal u.at.portal]~
       ~[goal]~
     %revive-portal
-      =/  portal  (~(gut by portals.deed.turf) portal-id.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) portal-id.goal ~)
       ?~  portal  ``~
       ?^  at.portal  ``~
       :-  [%portal-request portal-id.goal for.portal]~
@@ -351,13 +351,13 @@
         :: todo allow lunk requests but don't override current lunk
         :_  `~
         [%portal-discard for.goal at.goal]~
-      :-  [%portal-hark %requested stuff-counter.plot.turf for.goal]~
+      :-  [%portal-hark %requested stuff-counter.plot.terraquest for.goal]~
       :-  ~
       [%add-portal for.goal `at.goal]~
     ::
     %portal-retracted
       ?.  =(src.bowl ship.for.goal)  ``~
-      =/  portals  ~(tap by portals.deed.turf)
+      =/  portals  ~(tap by portals.deed.terraquest)
       =/  portal-id
         |-  ^-  (unit portal-id)
         ?~  portals  ~
@@ -371,7 +371,7 @@
       `[%del-portal u.portal-id loud=%.n]~
     ::
     %portal-confirmed
-      =/  portal  (~(gut by portals.deed.turf) from.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) from.goal ~)
       ?~  portal  ``~
       ?.  =(src.bowl ship.for.portal)  ``~
       :: portal must be an outgoing request
@@ -380,7 +380,7 @@
       ~[goal]~
     ::
     %portal-discarded
-      =/  portal  (~(gut by portals.deed.turf) from.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) from.goal ~)
       ?~  portal  ``~
       ?.  =(src.bowl ship.for.portal)  ``~
       =/  is-link  !=((is-host our.bowl) (is-host src.bowl))
@@ -391,24 +391,24 @@
       ~[goal]~
       ::
     %move-to-entry
-      ``[%move src.bowl (get-entry-pos turf) %.n %.n]~
+      ``[%move src.bowl (get-entry-pos terraquest) %.n %.n]~
     %send-chat
       ?.  =(src.bowl from.goal)  ``~
       ``[%chat from.goal now.bowl text.goal]~
     %move
       ?:  &(top !=(src.bowl ship.goal))  ``~
       ?:  &(top !src-is-admin |(!collide.goal !smooth.goal))  ``~
-      =*  players  players.ephemera.turf
+      =*  players  players.ephemera.terraquest
       =/  player  (~(get by players) ship.goal)
       ?~  player  ``~
-      =/  pos  (clamp-pos pos.goal offset.plot.turf size.plot.turf)
+      =/  pos  (clamp-pos pos.goal offset.plot.terraquest size.plot.terraquest)
       ?:  =(pos pos.u.player)  ``~
-      ?:  &(collide.goal (get-collidable turf pos))
-        =/  bump-goals  (pull-trigger-at-pos turf ship.goal bump+~ pos ~)
+      ?:  &(collide.goal (get-collidable terraquest pos))
+        =/  bump-goals  (pull-trigger-at-pos terraquest ship.goal bump+~ pos ~)
         ``bump-goals
       =/  =trigger  [%move pos.u.player pos collide.goal smooth.goal]
-      =/  leave-goals  (pull-trigger-at-pos turf ship.goal trigger pos.u.player ~)
-      =/  step-goals  (pull-trigger-at-pos turf ship.goal trigger pos ~)
+      =/  leave-goals  (pull-trigger-at-pos terraquest ship.goal trigger pos.u.player ~)
+      =/  step-goals  (pull-trigger-at-pos terraquest ship.goal trigger pos ~)
       :-  ~
       :-  [goal(pos pos)]~
       (weld leave-goals step-goals)
@@ -418,10 +418,10 @@
     ::
     %port-offer-accepted
       ?.  =(src.bowl ship.goal)  ``~
-      =/  offer  (~(get by port-offers.deed.turf) ship.goal)
+      =/  offer  (~(get by port-offers.deed.terraquest) ship.goal)
       ?~  offer  ``~
       ?~  u.offer  ``~
-      =/  portal  (~(gut by portals.deed.turf) u.u.offer ~)
+      =/  portal  (~(gut by portals.deed.terraquest) u.u.offer ~)
       ?:  |(?=(~ portal) ?=(~ at.portal))
         ``[%del-port-offer ship.goal]~
       :: ?~  at.portal  ``~
@@ -432,7 +432,7 @@
       ==
     %port-offer-rejected
       ?.  =(src.bowl ship.goal)  ``~
-      =/  offer  (~(get by port-offers.deed.turf) ship.goal)
+      =/  offer  (~(get by port-offers.deed.terraquest) ship.goal)
       ?~  offer  ``~
       ?~  u.offer  ``~
       ?.  =(u.u.offer from.goal)  ``~
@@ -442,8 +442,8 @@
       :-  ~
       :-  ~
       =/  pos=(unit svec2)
-        ?@  from.goal  `(get-entry-pos turf)
-        (get-portal-outlet-pos turf u.from.goal)
+        ?@  from.goal  `(get-entry-pos terraquest)
+        (get-portal-outlet-pos terraquest u.from.goal)
       ?~  pos  ~
       =|  =player
       =.  wake.player  `now.bowl
@@ -454,16 +454,16 @@
       :~  `[%add-player ship.goal player]
         ::
           ?@  from.goal  ~
-          ?.  (~(has ju port-recs.deed.turf) u.from.goal ship.goal)
+          ?.  (~(has ju port-recs.deed.terraquest) u.from.goal ship.goal)
             ~
           `[%del-port-rec u.from.goal ship.goal]
         ::
-          ?.  (~(has by port-reqs.deed.turf) ship.goal)
+          ?.  (~(has by port-reqs.deed.terraquest) ship.goal)
             ~
           `[%del-port-req ship.goal]
       ==
     %add-port-offer
-      =/  portal  (~(gut by portals.deed.turf) from.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) from.goal ~)
       ?~  portal  ``~
       ?~  at.portal  ``~
       :-  [%port-offer ship.goal from.goal for.portal u.at.portal]~
@@ -471,30 +471,30 @@
     %add-port-req
       =/  rgg
         ?.  =(ship.goal src.bowl)  ``~
-        :: ~&  [our.bowl src.bowl %in (has-perm turf our.bowl src.bowl %in)]
-        ?.  (has-perm turf our.bowl src.bowl %in)  ``~
+        :: ~&  [our.bowl src.bowl %in (has-perm terraquest our.bowl src.bowl %in)]
+        ?.  (has-perm terraquest our.bowl src.bowl %in)  ``~
         ?@  from.goal
           ?:  src-is-admin
             ``[%import-player +.goal]~
-          ?:  ?=([~ ~] (~(get by port-offers.deed.turf) ship.goal))
+          ?:  ?=([~ ~] (~(get by port-offers.deed.terraquest) ship.goal))
             :: allow people to retrace their steps if a port goes bad
             ``[%import-player +.goal]~
-          =/  invite  (~(gut by invites.deed.turf) `@t`from.goal ~)
+          =/  invite  (~(gut by invites.deed.terraquest) `@t`from.goal ~)
           ?~  invite  ``~
           ?:  (gth now.bowl till.invite)  ``~
           ``[%import-player +.goal]~
-        ?.  (~(has by portals.deed.turf) u.from.goal)  ``~
-        ?:  (~(has ju port-recs.deed.turf) u.from.goal ship.goal)
+        ?.  (~(has by portals.deed.terraquest) u.from.goal)  ``~
+        ?:  (~(has ju port-recs.deed.terraquest) u.from.goal ship.goal)
           ``[%import-player +.goal]~
         `~[goal]~
       ?.  =(rgg ``~)  rgg
       :_  `~
       [%port-reject ship.goal]~
     %add-port-rec
-      =/  portal  (~(gut by portals.deed.turf) from.goal ~)
+      =/  portal  (~(gut by portals.deed.terraquest) from.goal ~)
       ?~  portal  ``~
       ?.  =(ship.for.portal src.bowl)  ``~
-      =/  req  (~(gut by port-reqs.deed.turf) ship.goal ~)
+      =/  req  (~(gut by port-reqs.deed.terraquest) ship.goal ~)
       ?~  req  `~[goal]~
       ?.  =(portal-id.req from.goal)
         `~[goal]~
@@ -506,7 +506,7 @@
       ?.  |(src-is-admin =(ship.goal src.bowl))  ``~
       :-  [%player-del ship.goal]~
       :-  [goal]~
-      ?:  ?=([~ ~] (~(get by port-offers.deed.turf) ship.goal))
+      ?:  ?=([~ ~] (~(get by port-offers.deed.terraquest) ship.goal))
         ~
       [%del-port-offer ship.goal]~
     %call
@@ -514,63 +514,63 @@
       [%host-call (~(put in ships.goal) src.bowl) ~]~
     ?(%click %interact)
       =/  trigger  ?:(?=(%click -.goal) -.goal^~ -.goal^~)
-      :: ~&  (~(get by players.ephemera.turf) ~nec)
-      :: ~&  (~(get by cave.plot.turf) shade-id.goal)
-      ``(pull-trigger-on-shade turf src.bowl trigger shade-id.goal ~)
+      :: ~&  (~(get by players.ephemera.terraquest) ~nec)
+      :: ~&  (~(get by cave.plot.terraquest) shade-id.goal)
+      ``(pull-trigger-on-shade terraquest src.bowl trigger shade-id.goal ~)
     %tell
       =/  trigger  [%tell msg.goal]
-      ``(pull-trigger-on-shade turf src.bowl trigger shade-id.goal ~)
+      ``(pull-trigger-on-shade terraquest src.bowl trigger shade-id.goal ~)
     %pull-trigger
-      ``(pull-trigger-on-shade turf src.bowl ctx.goal)
+      ``(pull-trigger-on-shade terraquest src.bowl ctx.goal)
     %apply-effect
-      =+  (apply-effect [turf src.bowl ctx.goal] effect.goal)
+      =+  (apply-effect [terraquest src.bowl ctx.goal] effect.goal)
       [roars ~ goals]
   ==
 ++  pull-trigger-at-pos
-  |=  [=turf =ship =trigger pos=svec2 init-id=(unit shade-id)]
+  |=  [=terraquest =ship =trigger pos=svec2 init-id=(unit shade-id)]
   ^-  goals:pond
-  =/  comps  (get-comps turf pos)
-  (pull-trigger-on-comps turf ship trigger comps init-id)
+  =/  comps  (get-comps terraquest pos)
+  (pull-trigger-on-comps terraquest ship trigger comps init-id)
 ++  pull-trigger-on-shade
-  |=  [=turf =ship ctx=fx-ctx]
+  |=  [=terraquest =ship ctx=fx-ctx]
   ^-  goals:pond
-  ?~  comp=(get-comp-by-shade-id turf shade-id.ctx)
+  ?~  comp=(get-comp-by-shade-id terraquest shade-id.ctx)
     ~
-  (pull-trigger-on-comps turf ship trigger.ctx [u.comp]~ init-id.ctx)
+  (pull-trigger-on-comps terraquest ship trigger.ctx [u.comp]~ init-id.ctx)
 ++  pull-trigger-on-comps
-  |=  [=turf =ship =trigger comps=(list comp) init-id=(unit shade-id)]
+  |=  [=terraquest =ship =trigger comps=(list comp) init-id=(unit shade-id)]
   ^-  goals:pond
   %-  zing  %+  turn  comps
   |=  =comp
   ^-  goals:pond
-  %+  turn  (get-effects comp turf ship trigger shade-id.comp init-id)
+  %+  turn  (get-effects comp terraquest ship trigger shade-id.comp init-id)
   |=  =effect
   ^-  goal:pond
   [%apply-effect effect trigger shade-id.comp init-id]
-++  path-to-turf-id
+++  path-to-terraquest-id
   |=  =path
-  ^-  (unit turf-id)
+  ^-  (unit terraquest-id)
   ?.  ?=([%pond @ *] path)  ~
   :-  ~
   :-  `@p`(slav %p &2.path)
   |2.path
-++  turf-id-to-sub-key
-  |=  id=turf-id
+++  terraquest-id-to-sub-key
+  |=  id=terraquest-id
   ^-  [=ship =dude:gall ppath=pond-path]
-  [ship.id %turf [%pond path.id]]
-++  turf-id-to-ppath
-  |=  id=turf-id
+  [ship.id %terraquest [%pond path.id]]
+++  terraquest-id-to-ppath
+  |=  id=terraquest-id
   ^-  pond-path
-  ppath:(turf-id-to-sub-key id)
-++  turf-id-to-path
-  |=  id=turf-id
+  ppath:(terraquest-id-to-sub-key id)
+++  terraquest-id-to-path
+  |=  id=terraquest-id
   ^-  path
   [%pond (scot %p ship.id) path.id]
 ++  ship-ppath-to-path
   |=  [=ship ppath=pond-path]
-  (turf-id-to-path ship ;;(path +.ppath))
-++  ship-ppath-to-turf-id
+  (terraquest-id-to-path ship ;;(path +.ppath))
+++  ship-ppath-to-terraquest-id
   |=  [=ship ppath=pond-path]
-  ^-  turf-id
+  ^-  terraquest-id
   [ship ;;(path +.ppath)]
 --

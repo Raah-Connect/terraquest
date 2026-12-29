@@ -1,20 +1,20 @@
 import { hexToInt, jClone } from 'lib/utils.js';
-import { getForm, getSpriteFps, spriteName } from 'lib/turf.js';
+import { getForm, getSpriteFps, spriteName } from 'lib/terraquest.js';
 import { moveTheThing } from './move.js';
 
 export class Shade extends Phaser.GameObjects.Sprite {
-  constructor(scene, shade, id, turf, indexDepthMod, initData = {}) {
+  constructor(scene, shade, id, terraquest, indexDepthMod, initData = {}) {
     const huskPos = vec2(shade.pos).scale(tileFactor);
     super(
       scene,
       huskPos.x,
       huskPos.y,
-      spriteName(turf.id, shade.formId, shade.variation),
+      spriteName(terraquest.id, shade.formId, shade.variation),
     );
-    this.turf = turf;
+    this.terraquest = terraquest;
     this.shade = jClone(shade);
     this.ord = id != null ? (id || 0) % 10 : null;
-    this.form = getForm(turf, shade.formId);
+    this.form = getForm(terraquest, shade.formId);
     this.tilePos = vec2(shade.pos);
     if (!this.form) {
       this.destroy();
@@ -33,7 +33,7 @@ export class Shade extends Phaser.GameObjects.Sprite {
         if (typeof v.sprite !== 'string') {
           this.anims.create({
             key: i.toString(),
-            frames: spriteName(turf.id, shade.formId, i),
+            frames: spriteName(terraquest.id, shade.formId, i),
             repeat: v.sprite.type === 'once' ? 1 : -1,
             frameRate: getSpriteFps(v.sprite), // todo: parameterize time framerate
           });
@@ -87,7 +87,7 @@ export class Shade extends Phaser.GameObjects.Sprite {
       this.play(animId);
     } else {
       this.stop();
-      this.setTexture(spriteName(this.turf.id, this.shade.formId, varI));
+      this.setTexture(spriteName(this.terraquest.id, this.shade.formId, varI));
     }
     this.offset = vec2(variation?.offset).add(
       vec2(this.shade.offset),

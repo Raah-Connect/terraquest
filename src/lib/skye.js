@@ -53,7 +53,7 @@ export class Skye { // we use a class so we can put it inside a store without ge
     // very optimistic
     this.wash({ type, arg });
     return api.api.poke({
-      app: 'turf',
+      app: 'terraquest',
       mark: this.stirMark,
       json: {
         [type]: arg,

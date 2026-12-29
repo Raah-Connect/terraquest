@@ -1,10 +1,11 @@
+/-  *terraquest-1
 /+  vita-client
 |%
-+$  turf-id  [=ship =path]
++$  terraquest-id  [=ship =path]
 +$  form-id  path
 +$  shade-id  @ud
 +$  husk-id  $@(shade-id svec2)
-+$  dest  [for=turf-id at=portal-id]
++$  dest  [for=terraquest-id at=portal-id]
 +$  vec2  [x=@ud y=@ud]
 +$  svec2  [x=@sd y=@sd]
 +$  dir  ?(%right %up %left %down)
@@ -13,8 +14,8 @@
 +$  off-size  [offset=svec2 size=vec2]
 +$  tl-br  [tl=svec2 br=svec2]
 ::
-+$  turf
-  $+  turf-0
++$  terraquest
+  $+  terraquest-2
   $:  =ephemera
       =deed
       =plot
@@ -27,7 +28,8 @@
 +$  players  (map ship player)
 +$  player
   $+  player
-  $:  pos=svec2
+  $:  wake=(unit @da)
+      pos=svec2
       =dir
       =avatar
   ==
@@ -43,7 +45,10 @@
   ==
 ::
 +$  deed
-  $:  =perms
+  :: $:  name=@t
+  $:  =invites
+      :: =invites
+      =perms
       =portals
       =port-reqs
       =port-recs
@@ -51,6 +56,9 @@
       lunk=(unit lunk)
       =dinks
   ==
++$  invites  (map invite-id invite)
++$  invite-id  @t
++$  invite  [name=@t till=@da]
 +$  perms
   $+  perms
   $:  default=$~(%in perm)  :: the perm that applies to most
@@ -61,13 +69,17 @@
 +$  portal-id  shade-id
 +$  portal
   $:  shade-id=(unit shade-id)  :: the shade that triggers the portal
-      for=turf-id
+      for=terraquest-id
       at=(unit portal-id)  :: the portal on the other side
   ==
 +$  port-reqs  (map ship [=portal-id =avatar])
 +$  port-recs  (jug portal-id ship)
 +$  port-offers  (map ship portal-id)
-+$  port-offer  [for=turf-id via=(unit [of=turf-id from=portal-id at=portal-id])]
++$  port-offer  [for=terraquest-id =via]
+::
+:: via is weird because I wanted to pack more info into a unit
+:: but I didn't want to break interface
++$  via  $@(?(~ invite-id) [~ u=[of=terraquest-id from=portal-id at=portal-id]])
 :: links between planets and stars
 :: lunk = uplink
 :: dink = downlink
@@ -138,14 +150,15 @@
   $@  png  anim
 +$  png  @t  :: base64 encoded from js frontend or relative path to sprite image
 +$  anim
-  $:  type=?(%loop %once %pong %rand)
+  $:  type=anim-type
       frames=(list png)
   ==
++$  anim-type  ?(%loop %once %pong %rand)
 +$  fx   (map trigger effect)
 +$  sfx  (map trigger effect-type)
 +$  pfx  (map trigger possible-effect)
 +$  ufx  (map trigger (unit possible-effect))
-+$  trigger  ?(%step %leave %bump %interact)
++$  trigger  ?(%step %leave %bump %interact %click)
 +$  possible-effect  $@(effect-type effect)
 +$  effect-type  ?(%port %jump %read %swap)
 +$  effect
@@ -164,13 +177,53 @@
 +$  stir-ids  (map ship @t)
 +$  stir-id  (unit @t)
 +$  foam
+  $&  foam-all
+  |=  f=foam-all
+  |^  ^-  foam-1
+  ?^  -.f  (from-0-to-1 f)
+  ?~  -.f  (from-0-to-1 f)
+  f
+  ++  from-0-to-1
+    |=  f=foam-0
+    ^-  foam-1
+    [%1 id src ~]:f
+  --
++$  cur-foam-v  %1
++$  foam-all
+  $^  foam-0
+  $%  foam-0
+      foam-1
+  ==
++$  foam-1
+  $:  %1
+      id=stir-id
+      src=(unit ship)
+      wen=(unit @da)
+  ==
++$  foam-0
   $:  id=stir-id
       src=(unit ship)
   ==
-:: ++  stirred-rock
-::
 +$  local
   $:  =config:vita-client
       closet=skye
+  ==
+::
++$  skye-stir
+  $:  %0
+      grit=skye-grit
+  ==
++$  skye-grit
+  $%  [%set =skye]
+      [%add-form form-spec]
+      [%del-form =form-id]
+  ==
+++  wash-skye
+  |=  [sky=skye grit=skye-grit]
+  ^-  skye
+  ?-  -.grit
+    %set  sky
+    %add-form  (~(put by sky) form-id.grit form.grit)
+    %del-form  (~(del by sky) form-id.grit)
   ==
 --

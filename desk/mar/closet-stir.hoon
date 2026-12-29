@@ -1,5 +1,5 @@
-/-  *turf
-/+  enjs=turf-enjs, dejs=turf-dejs
+/-  *terraquest
+/+  enjs=terraquest-enjs, dejs=terraquest-dejs
 |_  stir=skye-stir
   ++  grow
     |%

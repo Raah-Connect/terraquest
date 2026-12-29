@@ -1,11 +1,11 @@
-/-  *turf-1
+/-  *terraquest-1
 /+  vita-client
 |%
-+$  turf-id  [=ship =path]
++$  terraquest-id  [=ship =path]
 +$  form-id  path
 +$  shade-id  @ud
 +$  husk-id  $@(shade-id svec2)
-+$  dest  [for=turf-id at=portal-id]
++$  dest  [for=terraquest-id at=portal-id]
 +$  vec2  [x=@ud y=@ud]
 +$  svec2  [x=@sd y=@sd]
 +$  dir  ?(%right %up %left %down)
@@ -14,8 +14,8 @@
 +$  off-size  [offset=svec2 size=vec2]
 +$  tl-br  [tl=svec2 br=svec2]
 ::
-+$  turf
-  $+  turf-3
++$  terraquest
+  $+  terraquest-3
   $:  =ephemera
       =deed
       =plot
@@ -46,7 +46,7 @@
 ::
 +$  deed
   :: $:  =invites
-  $:  name=$~('Main Turf' @t)
+  $:  name=$~('Main TerraQuest' @t)
       =invites
       =perms
       =portals
@@ -69,17 +69,17 @@
 +$  portal-id  shade-id
 +$  portal
   $:  shade-id=(unit shade-id)  :: the shade that triggers the portal
-      for=turf-id
+      for=terraquest-id
       at=(unit portal-id)  :: the portal on the other side
   ==
 +$  port-reqs  (map ship [=portal-id =avatar])
 +$  port-recs  (jug portal-id ship)
 +$  port-offers  (map ship portal-id)
-+$  port-offer  [for=turf-id =via]
++$  port-offer  [for=terraquest-id =via]
 ::
 :: via is weird because I wanted to pack more info into a unit
 :: but I didn't want to break interface
-+$  via  $@(?(~ invite-id) [~ u=[of=turf-id from=portal-id at=portal-id]])
++$  via  $@(?(~ invite-id) [~ u=[of=terraquest-id from=portal-id at=portal-id]])
 :: links between planets and stars
 :: lunk = uplink
 :: dink = downlink

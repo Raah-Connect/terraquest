@@ -352,15 +352,15 @@ export function stripPathPrefix(path) {
   return path.replace(/\/[^/]+\//, '');
 }
 
-export function turfIdToPath(turfId) {
-  return '/pond/' + turfIdToName(turfId);
+export function terraquestIdToPath(terraquestId) {
+  return '/pond/' + terraquestIdToName(terraquestId);
 }
 
-export function turfIdToName(turfId) {
-  return turfId.ship + (turfId.path !== '/' ? turfId.path : '');
+export function terraquestIdToName(terraquestId) {
+  return terraquestId.ship + (terraquestId.path !== '/' ? terraquestId.path : '');
 }
 
-export function pathToTurfId(path) {
+export function pathToTerraQuestId(path) {
   const parts = path.split('/');
   return {
     ship: parts[2],

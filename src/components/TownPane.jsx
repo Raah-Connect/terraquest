@@ -121,7 +121,7 @@ export default function TownPane() {
       <div class='flex flex-col h-full overflow-y-auto'>
         <Show when={state.thisIsUs}>
           <p class={pClass}>
-            Your Gate is where you enter your turf.{' '}
+            Your Gate is where you enter your terraquest.{' '}
             {!weAreHost && 'It is also how you travel to your home Town.'}
           </p>
           <MediumButton onClick={placeGate} enabled={!movingGate()}>

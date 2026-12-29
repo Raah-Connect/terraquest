@@ -7,5 +7,5 @@
 ^-  form:m
 =+  !<([delay=@dr cutoff=@dr] arg)
 ;<  ~  bind:m  (sleep delay)
-;<  ~  bind:m  (poke-our %turf %kick-nappers !>(cutoff))
+;<  ~  bind:m  (poke-our %terraquest %kick-nappers !>(cutoff))
 (pure:m !>(~))

@@ -1,5 +1,5 @@
-/-  *turf, pond, mist
-/+  *turf, *plow, vita-client
+/-  *terraquest, pond, mist
+/+  *terraquest, *plow, vita-client
 =,  enjs:format
 ::  Note about whether args are raw values or fronds
 ::  For pond and skye grits, we always wrap in a frond, so the json
@@ -35,8 +35,8 @@
   :~  'stirIds'^(stir-ids stir-ids.rock)
     ::
       :-  %core
-      ?~  turf.rock  ~
-      (turf u.turf.rock)
+      ?~  terraquest.rock  ~
+      (terraquest u.terraquest.rock)
   ==
 ++  pond-wave
   |=  [foam:pond =grits:pond]
@@ -61,16 +61,16 @@
       ?-  -.grit
         %noop  ~
         %wake  ~
-          %set-turf
-        (turf turf.grit)
-        %del-turf  ~
+          %set-terraquest
+        (terraquest terraquest.grit)
+        %del-terraquest  ~
         %set-name
           (frond 'name' s+name.grit)
         %set-back
           (background back.grit)
         %set-autoconfirm-dinks
           (frond 'confirm' b+confirm.grit)
-        %size-turf
+        %size-terraquest
           (pairs ~[offset+(svec2 offset.grit) size+(vec2 size.grit)])
         %add-form
           (form-spec +.grit)
@@ -119,7 +119,7 @@
           (frond 'portalId' (numb portal-id.grit))
         %add-portal
           %-  pairs
-          :~  for+(turf-id for.grit)
+          :~  for+(terraquest-id for.grit)
               :: at+?~(at.grit ~ (numb u.at.grit))
               at+((mayb numb) at.grit)
           ==
@@ -204,8 +204,8 @@
     ::
       :-  'core'
       %-  pairs
-      :~  'currentTurfId'^(maybe-turf-id-path ctid.rock)
-          'targetTurfId'^(maybe-turf-id-path ttid.rock)
+      :~  'currentTerraQuestId'^(maybe-terraquest-id-path ctid.rock)
+          'targetTerraQuestId'^(maybe-terraquest-id-path ttid.rock)
           'portOffer'^?~(port-offer.rock ~ (port-offer u.port-offer.rock))
           avatar+(avatar avatar.rock)
   ==  ==
@@ -228,7 +228,7 @@
       :-  %arg
       ?-  -.grit
         %set-ctid
-          (maybe-turf-id-path +.grit)
+          (maybe-terraquest-id-path +.grit)
         %set-avatar
           (avatar +.grit)
         %set-nick
@@ -247,9 +247,9 @@
         %port-offered
           (port-offer +.grit)
         %accept-port-offer
-          (turf-id-path +.grit)
+          (terraquest-id-path +.grit)
         %reject-port-offer
-          (turf-id-path +.grit)
+          (terraquest-id-path +.grit)
         %clear-port-offer
           ~
   ==  ==
@@ -288,11 +288,11 @@
   :~  enabled+b+enabled.config
       'vitaParent'^(ship-json vita-parent.config)
   ==
-++  turf
-  |=  =^turf
-  =,  ephemera.turf
-  =,  deed.turf
-  =,  plot.turf
+++  terraquest
+  |=  =^terraquest
+  =,  ephemera.terraquest
+  =,  deed.terraquest
+  =,  plot.terraquest
   |^  ^-  json
   %-  pairs
   :~  players+(pairs (turn ~(tap by players) player-pair))
@@ -406,9 +406,9 @@
   |=  po=^port-offer
   ^-  json
   %-  pairs
-  :~  for+(turf-id-path for.po)
+  :~  for+(terraquest-id-path for.po)
       via+?@(via.po s+`@t`via.po ~)
-      of+?@(via.po ~ (turf-id-path of.u.via.po))
+      of+?@(via.po ~ (terraquest-id-path of.u.via.po))
       from+?@(via.po ~ (numb from.u.via.po))
       at+?@(via.po ~ (numb at.u.via.po))
   ==
@@ -503,7 +503,7 @@
   ^-  json
   %-  pairs
   :~  outlet+((mayb numb) outlet.pol)
-      for+(turf-id for.pol)
+      for+(terraquest-id for.pol)
       at+((mayb numb) at.pol)
       pending+b+pending.pol
   ==
@@ -832,17 +832,17 @@
   :~  from+(fx-loc from)
       to+(fx-loc to)
   ==
-++  maybe-turf-id-path
-  |=  tid=(unit ^turf-id)
+++  maybe-terraquest-id-path
+  |=  tid=(unit ^terraquest-id)
   ^-  json
   ?~  tid  ~
-  (turf-id-path u.tid)
-++  turf-id-path
-  |=  tid=^turf-id
+  (terraquest-id-path u.tid)
+++  terraquest-id-path
+  |=  tid=^terraquest-id
   ^-  json
-  (path (turf-id-to-path tid))
-++  turf-id
-  |=  id=^turf-id
+  (path (terraquest-id-to-path tid))
+++  terraquest-id
+  |=  id=^terraquest-id
   ^-  json
   %-  pairs
   :~  ship+(ship-json ship.id)

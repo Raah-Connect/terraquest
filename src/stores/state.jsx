@@ -17,7 +17,7 @@ import {
   getWallsAtPos,
   getWallVariationAtPos,
   hasPerm,
-} from 'lib/turf.js';
+} from 'lib/terraquest.js';
 import { Pond } from 'lib/pond.js';
 import { Mist } from 'lib/mist.js';
 import { newFxRootCondition } from 'lib/effects.js';
@@ -25,10 +25,10 @@ export const StateContext = createContext();
 
 export const lsKeys = {
   get SOUND_ON() {
-    return our + '/turf/soundOn';
+    return our + '/terraquest/soundOn';
   },
   get COLLAPSE_FORM() {
-    return our + '/turf/collapseForm';
+    return our + '/terraquest/collapseForm';
   },
 };
 
@@ -60,8 +60,8 @@ export function getState() {
     get closet() {
       return this.mist._closet;
     },
-    get currentTurfId() {
-      return this.mist.vapor?.currentTurfId;
+    get currentTerraQuestId() {
+      return this.mist.vapor?.currentTerraQuestId;
     },
     get player() {
       if (!this.e) return null;
@@ -132,7 +132,7 @@ export function getState() {
       const parent = this;
       const current = {
         get id() {
-          return parent.currentTurfId;
+          return parent.currentTerraQuestId;
         },
         get name() {
           return this.id ? this.id.replace('/pond/', '') : '';
@@ -143,8 +143,8 @@ export function getState() {
         get pond() {
           return parent.ponds[this.id];
         },
-        get turf() {
-          return this.pond?.turf;
+        get terraquest() {
+          return this.pond?.terraquest;
         },
         get ether() {
           return this.pond?.ether;
@@ -181,7 +181,7 @@ export function getState() {
       return this.c.pond;
     },
     get t() {
-      return this.p?.turf;
+      return this.p?.terraquest;
     },
     get e() {
       return this.p?.ether;
@@ -288,7 +288,7 @@ export function getState() {
 
   const _state = mergeProps(state, {
     $: $state,
-    subToTurf(id) {
+    subToTerraQuest(id) {
       runWithOwner(owner, () => {
         if (!state.ponds[id]) {
           $state('ponds', id, new Pond(id));
@@ -297,29 +297,29 @@ export function getState() {
         }
       });
     },
-    clearTurfs(id) {
-      for (const turfId in state.ponds) {
-        if (turfId !== id) {
-          state.ponds[turfId].destroy();
-          $state('ponds', turfId, undefined);
+    clearTerraQuests(id) {
+      for (const terraquestId in state.ponds) {
+        if (terraquestId !== id) {
+          state.ponds[terraquestId].destroy();
+          $state('ponds', terraquestId, undefined);
         }
       }
     },
-    clearTurf(id) {
+    clearTerraQuest(id) {
       state.ponds[id]?.destroy?.();
       $state('ponds', id, undefined);
     },
     async resetConnection() {
       api.api.reset();
-      for (const turfId in state.ponds) {
-        state.ponds[turfId].unsubscribe();
-        state.ponds[turfId].subscribe();
+      for (const terraquestId in state.ponds) {
+        state.ponds[terraquestId].unsubscribe();
+        state.ponds[terraquestId].subscribe();
       }
       state.mist.unsubscribe();
       state.mist.subscribe();
     },
     sendPondWave(type, arg, id) {
-      id = id || this.currentTurfId;
+      id = id || this.currentTerraQuestId;
       const pond = this.ponds[id];
       if (pond) {
         return pond.sendWave(type, arg, id);
@@ -392,9 +392,9 @@ export function getState() {
     setAutoconfirmDinks(confirm = true) {
       this.sendPondWave('set-autoconfirm-dinks', { confirm });
     },
-    resizeTurf(offset, size) {
+    resizeTerraQuest(offset, size) {
       if (size.x <= 0 && size.y <= 0) return false;
-      this.sendPondWave('size-turf', {
+      this.sendPondWave('size-terraquest', {
         offset,
         size,
       });
@@ -836,8 +836,8 @@ export function getState() {
   createEffect(() => {
     if (_state.c.id) {
       batch(() => {
-        _state.subToTurf(_state.c.id);
-        _state.clearTurfs(_state.c.id);
+        _state.subToTerraQuest(_state.c.id);
+        _state.clearTerraQuests(_state.c.id);
         _state.resetEditor();
       });
     }
@@ -857,19 +857,19 @@ export function getState() {
   }, 60000);
   api.ping();
 
-  window.addEventListener('pond-roar-port-offer', ({ roar, turfId }) => {
+  window.addEventListener('pond-roar-port-offer', ({ roar, terraquestId }) => {
     const { ship, from, for: forId, at } = roar.arg;
     if (ship !== our) return;
     setTimeout(() => {
       _state.setPortOffer({
         for: forId,
-        of: turfId,
+        of: terraquestId,
         from,
         at,
       });
     }, 200);
   });
-  window.addEventListener('pond-roar-effect-read', ({ roar, turfId }) => {
+  window.addEventListener('pond-roar-effect-read', ({ roar, terraquestId }) => {
     // setTimeout(() => {
     const { shadeId, arg } = roar;
     _state.showNote(
@@ -879,14 +879,14 @@ export function getState() {
     );
     // }, 200);
   });
-  window.addEventListener('pond-error', ({ error, turfId }) => {
-    _state.setError(error, turfId);
-    // _state.clearTurf(turfId);
+  window.addEventListener('pond-error', ({ error, terraquestId }) => {
+    _state.setError(error, terraquestId);
+    // _state.clearTerraQuest(terraquestId);
     // _state.mist.enterVoid();
   });
 
   window.addEventListener('beforeunload', (e) => {
-    _state.clearTurfs();
+    _state.clearTerraQuests();
     _state.mist.destroy();
     clearInterval(pinger);
   });

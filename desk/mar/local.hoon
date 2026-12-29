@@ -1,5 +1,5 @@
-/-  *turf
-/+  enjs=turf-enjs
+/-  *terraquest
+/+  enjs=terraquest-enjs
 |_  loc=local
   ++  grow
     |%

@@ -1,4 +1,4 @@
-/-  *turf-3
+/-  *terraquest-3
 /-  pold=pond-old
 =<
 |%
@@ -8,7 +8,7 @@
 +$  grit  ^grit
 +$  vrit  ^vrit
 +$  goal  ^goal
-+$  foam  ^foam  :: from sur/turf
++$  foam  ^foam  :: from sur/terraquest
 +$  voam  foam-all
 ++  urck  ^urck
 ++  ugrt  ^ugrt
@@ -16,7 +16,7 @@
 :: ++  wash  wash-grit
 --
 |%
-+$  rock  $+  pond-rock-3  [%3 =stir-ids turf=(unit turf)]
++$  rock  $+  pond-rock-3  [%3 =stir-ids terraquest=(unit terraquest)]
 +$  rock-v  _-:*rock
 +$  vock
   :: $%  [%future ~]
@@ -31,9 +31,9 @@
 +$  cur-grit
   $%  [%noop ~]
       [%wake ~]
-      [%set-turf =turf]
-      [%del-turf ~]
-      [%size-turf off-size]
+      [%set-terraquest =terraquest]
+      [%del-terraquest ~]
+      [%size-terraquest off-size]
       [%add-form form-spec]
       [%del-form =form-id]
       [%add-husk add-husk-spec]
@@ -46,7 +46,7 @@
       [%set-lunk lunk=(unit lunk)]
       [%set-dink =portal-id approved=?]
       [%del-dink =portal-id]
-      [%add-portal for=turf-id at=(unit portal-id)]
+      [%add-portal for=terraquest-id at=(unit portal-id)]
       [%del-portal from=portal-id loud=?]
       ::  secret grits
       [%add-shade-to-portal from=portal-id =shade-id]
@@ -78,7 +78,7 @@
 ::
 +$  stir
   $+  pond-stir
-  $:  =turf-id
+  $:  =terraquest-id
       id=stir-id
       =goals
   ==
@@ -96,7 +96,7 @@
   $:  %create-bridge
       shade=?(shade-id add-husk-spec) 
       =trigger
-      portal=?(portal-id turf-id)
+      portal=?(portal-id terraquest-id)
       :: link=(unit ?(%lunk %dink))
   ==
 +$  goal
@@ -111,8 +111,8 @@
       create-bridge-goal
       ::  we are receiving updates about a peer's portal
       ::  these are produced from roars of various goals
-      [%portal-requested for=turf-id at=portal-id is-link=?]
-      [%portal-retracted for=turf-id at=portal-id]
+      [%portal-requested for=terraquest-id at=portal-id is-link=?]
+      [%portal-retracted for=terraquest-id at=portal-id]
       [%portal-discarded from=portal-id]
       ::
       [%port-offer-accepted =ship from=portal-id]
@@ -121,17 +121,17 @@
   ==
 +$  goals  (list goal)
 ::
-:: roars are turf-scoped effects emitted by filters
+:: roars are terraquest-scoped effects emitted by filters
 :: which update state and produce cards
 +$  portal-event  ?(%requested %retracted %confirmed %rejected %discarded)
 +$  roar
-  $%  [%portal-request from=portal-id for=turf-id is-link=?]
-      [%portal-retract from=portal-id for=turf-id]
-      [%portal-confirm from=portal-id for=turf-id at=portal-id]
-      [%portal-discard for=turf-id at=portal-id]
-      [%portal-hark event=portal-event is-link=? from=portal-id for=turf-id]
-      [%port =ship for=turf-id at=portal-id]
-      [%port-offer =ship from=portal-id for=turf-id at=portal-id]
+  $%  [%portal-request from=portal-id for=terraquest-id is-link=?]
+      [%portal-retract from=portal-id for=terraquest-id]
+      [%portal-confirm from=portal-id for=terraquest-id at=portal-id]
+      [%portal-discard for=terraquest-id at=portal-id]
+      [%portal-hark event=portal-event is-link=? from=portal-id for=terraquest-id]
+      [%port =ship for=terraquest-id at=portal-id]
+      [%port-offer =ship from=portal-id for=terraquest-id at=portal-id]
       [%port-reject =ship]
       [%player-add =ship]
       [%player-del =ship]
@@ -151,13 +151,13 @@
 ++  rock-to-next
   |=  =rock:pold
   :+  *rock-v  stir-ids.rock
-  ?~  turf.rock  ~
+  ?~  terraquest.rock  ~
   :-  ~
-  (turf-to-next u.turf.rock)
-++  turf-to-next
-  |=  =turf:pold
-  ^-  ^turf
-  turf(deed 'Main Turf'^deed.turf)
+  (terraquest-to-next u.terraquest.rock)
+++  terraquest-to-next
+  |=  =terraquest:pold
+  ^-  ^terraquest
+  terraquest(deed 'Main TerraQuest'^deed.terraquest)
 ::
 ++  ugrt
   |=  g=vrit
@@ -172,8 +172,8 @@
   =/  grit  +.g
   :-  *cur-grit-v
   ?+    -.grit  grit
-      %set-turf
-    grit(turf (turf-to-next turf.grit))
+      %set-terraquest
+    grit(terraquest (terraquest-to-next terraquest.grit))
       %upgrade
     noop+~
       %cycle-shade

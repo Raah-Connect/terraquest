@@ -1,5 +1,5 @@
-/-  *turf, pond, mist
-/+  *turf, *plow, vita-client
+/-  *terraquest, pond, mist
+/+  *terraquest, *plow, vita-client
 =,  dejs:format
 =*  soft  dejs-soft:format
 |%
@@ -16,8 +16,8 @@
   ^-  stir:pond
   %.  jon
   %-  ot
-  :: :~  path+(cork pa |=(=path (need (path-to-turf-id path))))
-  :~  path+pa-turf-id
+  :: :~  path+(cork pa |=(=path (need (path-to-terraquest-id path))))
+  :~  path+pa-terraquest-id
   :: :~  path+pa
       id+so:soft
       goals+(ar pond-goal)
@@ -27,13 +27,13 @@
   ^-  goal:pond
   %.  jon
   %+  goal  goal:pond
-  :: todo: set-turf?
+  :: todo: set-terraquest?
   :~  noop+_~
       wake+_~
       set-name+(ot ~[name+so])
       set-back+background
       set-autoconfirm-dinks+(ot ~[confirm+bo])
-      size-turf+(ot ~[offset+svec2 size+vec2])
+      size-terraquest+(ot ~[offset+svec2 size+vec2])
       add-form+form-spec
       del-form+(ot ~['formId'^pa])
       add-shade+add-shade-spec
@@ -53,10 +53,10 @@
       %-  ot
       :~  shade+(maybe-ni add-shade-spec)
           trigger+root-condition
-          portal+(maybe-ni ot-turf-id)
+          portal+(maybe-ni ot-terraquest-id)
       ==
       ::
-      add-portal+(ot ~[for+ot-turf-id at+ni:soft])
+      add-portal+(ot ~[for+ot-terraquest-id at+ni:soft])
       del-portal+(ot ~['portalId'^ni loud+bo])
       set-portal-outlet+(ot ~['portalId'^ni outlet+ni:soft])
       confirm-portal+(ot ~['portalId'^ni])
@@ -89,13 +89,13 @@
   ^-  goal:mist
   %.  jon
   %+  goal  goal:mist
-  :~  set-ctid+pa-turf-id-soft
+  :~  set-ctid+pa-terraquest-id-soft
       set-nick+so:soft
       set-color+ni
       add-thing-from-closet+pa
       del-thing+ni
-      accept-port-offer+pa-turf-id
-      reject-port-offer+pa-turf-id
+      accept-port-offer+pa-terraquest-id
+      reject-port-offer+pa-terraquest-id
       export-self+port-offer
   ==
 ++  skye-stir
@@ -255,7 +255,7 @@
 ++  port-offer
   |=  jon=json
   ^-  ^port-offer
-  ((ot ~[for+pa-turf-id via+via]) jon)
+  ((ot ~[for+pa-terraquest-id via+via]) jon)
 ++  via
   |=  jon=json
   ^-  ^via
@@ -263,7 +263,7 @@
     (so jon)
   %.  jon
   %-  ot:soft
-  ~[of+pa-turf-id-soft from+ni:soft at+ni:soft]
+  ~[of+pa-terraquest-id-soft from+ni:soft at+ni:soft]
   :: |=  jon=json
   :: ^-  [=target loc=^fx-loc]
   :: [%this *^fx-loc]
@@ -370,25 +370,25 @@
   ^-  @sd
   ?>  ?=([%n *] jon)
   (need (toi:rd (ne jon)))
-++  pa-turf-id-soft
+++  pa-terraquest-id-soft
   |=  jon=json
-  ^-  (unit ^turf-id)
+  ^-  (unit ^terraquest-id)
   ?~  jon  ~
-  (path-to-turf-id (pa jon))
-++  pa-turf-id  (cork pa-turf-id-soft need)
-++  ot-turf-id
+  (path-to-terraquest-id (pa jon))
+++  pa-terraquest-id  (cork pa-terraquest-id-soft need)
+++  ot-terraquest-id
   |=  jon=json
-  ^-  ^turf-id
+  ^-  ^terraquest-id
   ((ot ~[ship+shp path+pa]) jon)
-:: ++turf-id used by %join-turf mark
-:: we're trying to support an intentionally blank turf-id
+:: ++terraquest-id used by %join-terraquest mark
+:: we're trying to support an intentionally blank terraquest-id
 :: but I think this is the wrong aporach
-++  turf-id
+++  terraquest-id
   |=  jon=json
-  ^-  (unit ^turf-id)
+  ^-  (unit ^terraquest-id)
   =/  path  (pa jon)
   ?~  path  ~
-  `(need (path-to-turf-id path))
+  `(need (path-to-terraquest-id path))
 ++  vita-action
   |=  jon=json
   ^-  action:vita-client

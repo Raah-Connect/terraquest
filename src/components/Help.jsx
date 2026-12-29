@@ -57,16 +57,16 @@ export default function Help() {
                     Press P to customize your profile/avatar
                   </li>
                   <li>
-                    Press E to open the turf editor
+                    Press E to open the terraquest editor
                   </li>
                   <li>
-                    Press Z to open the turf settings
+                    Press Z to open the terraquest settings
                   </li>
                   <li>
                     Press T to manage about your Town and Gate
                   </li>
                   <li>
-                    Press G to place portals to other turfs
+                    Press G to place portals to other terraquests
                   </li>
                   <li>
                     Press M to mute or unmute ping sounds and voice synthesis
@@ -97,7 +97,7 @@ export default function Help() {
                     Join an event like this "/join ~sampel-palnet/party-1234"
                   </li>
                   <li>
-                    In your own turf, you can kick people out with "/kick
+                    In your own terraquest, you can kick people out with "/kick
                     ~sampel-palnet"
                   </li>
                   <li>
@@ -109,7 +109,7 @@ export default function Help() {
             <Match when={tab() === 'editor'}>
               <div>
                 <p>
-                  Using the turf editor:
+                  Using the terraquest editor:
                 </p>
                 <ul class='list-disc list-inside'>
                   <li>
@@ -119,11 +119,11 @@ export default function Help() {
                     Click and drag an item to move it
                   </li>
                   <li>
-                    Press R to resize the turf
+                    Press R to resize the terraquest
                   </li>
                   <li>
                     Press I to use the eye dropper tool. Click on an item in the
-                    turf to start placing more of it
+                    terraquest to start placing more of it
                   </li>
                   <li>
                     Press Delete or Backspace to use the eraser tool. This lets
@@ -165,7 +165,7 @@ export default function Help() {
                         </li>
                         <li>
                           In your home Town, Place House to create a portal back
-                          to your turf
+                          to your terraquest
                         </li>
                       </>
                     )}
@@ -183,7 +183,7 @@ export default function Help() {
                   </li>
                   <li>
                     Press Enter or click the + button and place the portal on
-                    the turf
+                    the terraquest
                   </li>
                   <li>
                     Wait for it to be accepted by the other ship
@@ -225,13 +225,13 @@ export default function Help() {
         </div>
         <div class='border-t border-yellow-50'></div>
         <p>
-          Turf is in Season 0: Beta Testing. Things might break from time to
+          TerraQuest is in Season 0: Beta Testing. Things might break from time to
           time, but everything you make will be preserved in future versions.
         </p>
         <p>
           You are currently opted{' '}
           {state.mist.config.enabled ? 'in to' : 'out of'}{' '}
-          daily usage tracking. When enabled, Turf tells{' '}
+          daily usage tracking. When enabled, TerraQuest tells{' '}
           {state.mist.config.vitaParent} whether you used the app once per day.
         </p>
         <p>
@@ -246,19 +246,9 @@ export default function Help() {
           </button>
         </p>
         <p>
-          Come ask questions or give feedback in the group: &nbsp;
-          {/* <a href="/1/group/~poster-hoster-midlev-mindyr/turf"> */}
-          <code>~poster-hoster-midlev-mindyr/turf</code>
-          {/* </a> */}
-        </p>
-        <p>
-          Sign up for the newsletter at{' '}
-          <a
-            href='https://jointurf.com'
-            target='_blank'
-            class='underline text-yellow-200'
-          >
-            jointurf.com
+          <a href='https://github.com/Raah-Connect/terraquest/issues'
+            target='_blank' rel='noopener noreferrer' class='underline text-yellow-200'>
+            Report an issue on GitHub
           </a>
         </p>
       </div>

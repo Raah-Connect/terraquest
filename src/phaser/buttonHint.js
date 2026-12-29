@@ -1,15 +1,15 @@
 import { createEffect } from 'solid-js';
 import { useState } from 'stores/state.jsx';
 import { defaultTextStyles, shiftVInDir } from 'lib/utils.js';
-import { getThingsAtPos } from 'lib/turf.js';
+import { getThingsAtPos } from 'lib/terraquest.js';
 import { getEffectsByComp, trig } from 'lib/effects.js';
 
 export class ButtonHint extends Phaser.GameObjects.Container {
-  constructor(scene, turfId) {
+  constructor(scene, terraquestId) {
     const state = useState();
     super(scene, 0, 0);
     this.s = state;
-    this.turfId = turfId;
+    this.terraquestId = terraquestId;
     this.hint = scene.make.text({
       text: 'X',
       style: {
@@ -35,7 +35,7 @@ export class ButtonHint extends Phaser.GameObjects.Container {
   }
 
   get t() {
-    return state.ponds[this.turfId]?.ether;
+    return state.ponds[this.terraquestId]?.ether;
   }
 
   get roundedRect() {

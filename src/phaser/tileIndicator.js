@@ -1,15 +1,15 @@
 import { batch, createEffect, createRoot, untrack } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { useState } from 'stores/state';
-import { getShade } from 'lib/turf';
+import { getShade } from 'lib/terraquest';
 import { roundV } from 'lib/utils';
 
 export class TileIndicator extends Phaser.GameObjects.Container {
-  constructor(scene, turfId, shadeIdOrPos, options = {}) {
+  constructor(scene, terraquestId, shadeIdOrPos, options = {}) {
     const state = useState();
     super(scene, 0, 0);
     this.s = state;
-    this.turfId = turfId;
+    this.terraquestId = terraquestId;
     this.shadeIdOrPos = shadeIdOrPos;
     this.strokeWidth = options.strokeWidth ?? 4;
     this.colors = options.colors ?? [options.color ?? 0xff0000];
@@ -32,7 +32,7 @@ export class TileIndicator extends Phaser.GameObjects.Container {
   }
 
   get t() {
-    return state.ponds[this.turfId]?.ether;
+    return state.ponds[this.terraquestId]?.ether;
   }
   get scale() {
     return state.scale * window.devicePixelRatio;

@@ -1,7 +1,7 @@
 import { batch, createMemo, createSignal, mergeProps } from 'solid-js';
 import { createStore, produce, reconcile } from 'solid-js/store';
 import { jClone } from 'lib/utils.js';
-import { isSpecialFormId } from 'lib/turf.js';
+import { isSpecialFormId } from 'lib/terraquest.js';
 import { useState } from 'stores/state.jsx';
 import Heading from '@/Heading.jsx';
 import SmallButton from '@/SmallButton.jsx';
@@ -43,7 +43,7 @@ export default function FormInfo(props) {
             <>
               <SmallButton
                 onClick={[fillNewForm, 'import']}
-                tooltip="Add this item to your own turf's library"
+                tooltip="Add this item to your own terraquest's library"
               >
                 Take Home
               </SmallButton>

@@ -8,7 +8,7 @@ import 'css/reset.css';
 import 'css/index.css';
 import { initApi } from 'lib/api';
 
-window.desk = window.desk || 'turf';
+window.desk = window.desk || 'terraquest';
 window.ship = window.ship || 'zod';
 window.our = '~' + ship;
 window.ourPond = '/pond/' + our;
@@ -40,7 +40,7 @@ document.addEventListener('securitypolicyviolation', (e) => {
   if (!violated) {
     violated = true;
     alert(
-      "Turf is being blocked by a Content Security Policy. Please DM ~midlev-mindyr about this, and in the meantime: consider using a browser extension like 'Disable Content-Security-Policy' to work around this.",
+      "A Content Security Policy blocked TerraQuest. Please report this at https://github.com/Raah-Connect/terraquest/issues.",
     );
   }
 });

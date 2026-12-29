@@ -6,5 +6,5 @@
 =/  m  (strand ,vase)
 ^-  form:m
 ;<  ~  bind:m  (sleep !<(@dr arg))
-;<  ~  bind:m  (poke-our %turf %logout !>(~))
+;<  ~  bind:m  (poke-our %terraquest %logout !>(~))
 (pure:m !>(~))

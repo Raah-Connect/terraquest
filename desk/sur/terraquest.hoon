@@ -1,11 +1,11 @@
-/-  told=turf-4
+/-  told=terraquest-4
 :: util from rally-desk
 /+  vita-client, *util
 |%
-+$  turf-id  [=ship =path]
++$  terraquest-id  [=ship =path]
 +$  form-id  path
 +$  shade-id  @ud
-+$  dest  [for=turf-id at=portal-id]
++$  dest  [for=terraquest-id at=portal-id]
 +$  vec2  [x=@ud y=@ud]
 +$  svec2  [x=@sd y=@sd]
 +$  dir  ?(%right %up %left %down)
@@ -16,8 +16,8 @@
 +$  off-size  [offset=svec2 size=vec2]
 +$  tl-br  [tl=svec2 br=svec2]
 ::
-+$  turf
-  $+  turf
++$  terraquest
+  $+  terraquest
   $:  =ephemera
       =deed
       =plot
@@ -48,7 +48,7 @@
   ==
 ::
 +$  deed
-  $:  name=$~('Main Turf' @t)
+  $:  name=$~('Main TerraQuest' @t)
       =invites
       =perms
       =portals
@@ -76,19 +76,19 @@
 +$  portal-id  shade-id
 +$  portal
   $:  =outlet  :: where someone lands after coming through the portal
-      for=turf-id
+      for=terraquest-id
       at=(unit portal-id)  :: the portal on the other side
       pending=?  :: if not pending, open or closed based on `at`
   ==
-+$  outlet  (unit shade-id)  :: defaults to gate pos or center of turf
++$  outlet  (unit shade-id)  :: defaults to gate pos or center of terraquest
 +$  port-reqs  (map ship [=portal-id =avatar])
 +$  port-recs  (jug portal-id ship)
 +$  port-offers  (map ship (unit portal-id))
-+$  port-offer  [for=turf-id =via]
++$  port-offer  [for=terraquest-id =via]
 ::
 :: via is weird because I wanted to pack more info into a unit
 :: but I didn't want to break interface
-+$  via  $@(?(~ invite-id) [~ u=[of=turf-id from=portal-id at=portal-id]])
++$  via  $@(?(~ invite-id) [~ u=[of=terraquest-id from=portal-id at=portal-id]])
 +$  dinks  (set portal-id)
 ::
 +$  plot
@@ -233,7 +233,7 @@
   $%  [%list serial=fx-serial effects=(list effect)]
       ::  [%sleep ms=@ud]  :: if this appears in a list, don't run the rest of the list until the sleep is done
       [%noop ~]
-      [%port =portal-id]  :: port player to turf
+      [%port =portal-id]  :: port player to terraquest
       [%read text=@t actions=fx-actions-def]  :: show dialog box
       [%wipe actions=(list root-condition)]
       [%swap with=form-id]  :: for opening/closing doors

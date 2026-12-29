@@ -60,7 +60,7 @@ export default function SettingsPane() {
     <Show when={state.e && state.c.canAdmin}>
       <div class='flex flex-col space-y-2 items-center h-full overflow-y-auto m-1 mt-0'>
         <Heading>
-          Turf Name
+          TerraQuest Name
         </Heading>
         <div className='flex justify-center items-center space-x-2 w-full'>
           <input
@@ -120,8 +120,8 @@ export default function SettingsPane() {
             />
           </div>
         </Show>
-        <Heading tooltip='Set whether anyone can join this turf and edit'>
-          Turf Access
+        <Heading tooltip='Set whether anyone can join this terraquest and edit'>
+          TerraQuest Access
         </Heading>
         {
           /* <p>

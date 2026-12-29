@@ -24,7 +24,7 @@ export default function ChatBar() {
       }
     } else if (kickMatch) {
       if (!state.thisIsUs) {
-        alert('You can only kick people from your own turf');
+        alert('You can only kick people from your own terraquest');
       } else {
         const patp = normalizeId(kickMatch[1]);
         if (isValidPatp(patp)) {

@@ -1,5 +1,5 @@
-/-  *turf, pond, mist, hark, turf-3, turf-4
-/+  *turf, *sss, *ssio, *plow, default-agent, dbug, verb, agentio, vita-client
+/-  *terraquest, pond, mist, hark, terraquest-3, terraquest-4
+/+  *terraquest, *sss, *ssio, *plow, default-agent, dbug, verb, agentio, vita-client
 /%  sss-mist-mark  %sss-mist
 /%  sss-pond-mark  %sss-pond
 /%  mist-stir-mark  %mist-stir
@@ -33,21 +33,21 @@
   $:  %0
       =reset
       =closet
-      dtid=turf-id
+      dtid=terraquest-id
       lakes
   ==
 +$  state-1
   $:  %1
       =reset
       =skye-reset
-      closet=skye:turf-3
+      closet=skye:terraquest-3
       lakes
   ==
 +$  state-2
   $:  %2
       =reset
       =skye-reset
-      closet=skye:turf-4
+      closet=skye:terraquest-4
       lakes
   ==
 +$  state-3
@@ -117,7 +117,7 @@
   :: =|  cards-0=(list card)
   =/  old-reset  !<(@ud (slot 6 old-state))
   =+  :-  cards-0=`(list card)`~
-      ?.  =(old-reset reset)  ~&('reseting %turf state' old=state)
+      ?.  =(old-reset reset)  ~&('reseting %terraquest state' old=state)
       old=!<(versioned-state old-state)
 
   =*  quolp  -
@@ -170,7 +170,7 @@
     ^-  (quip card state-2)
     :-  cards
     :-  %2
-    +.s(closet (~(run by closet.s) ufrm:turf-4))
+    +.s(closet (~(run by closet.s) ufrm:terraquest-4))
   ++  state-2-to-3
     |=  [cards=(list card) s=state-2]
     ^-  (quip card state-3)
@@ -201,21 +201,21 @@
     :: ~&  >>  "sub-pond was: {<read:da-pond>}"
     ~&  >>  "sub-pond was: {<sub-pond>}"
     :: ~&  -:!>(*$%(from:da-mist from:da-pond))
-    :: ~&  (default-turf:gen our.bowl)
+    :: ~&  (default-terraquest:gen our.bowl)
     `this
       %test-du
     :: ~&  >>  "pub-pond was: {<read:du-pond>}"
     ~&  >>  "pub-pond was: {<pub-pond>}"
     :: ~&  -:!>(*$%(from:da-mist from:da-pond))
-    :: ~&  (default-turf:gen our.bowl)
+    :: ~&  (default-terraquest:gen our.bowl)
     `this
-      %turf-rock
+      %terraquest-rock
     ~&  >>  "pub-pond was: {<rock:(~(got by read:du-pond) dppath)>}"
     `this
   ::
   :: Pub Pokes
   ::
-      %rock-turf
+      %rock-terraquest
     =^  cards  state  (give-pond-rock:hc dtid:hc %.n)
     cards^this
   ::
@@ -224,14 +224,14 @@
     =^  cards  state  init-default-mist:hc
     cards^this
   ::
-      %init-turf
+      %init-terraquest
     :: =^  sss-cards  pub-pond  (secret:du-pond [dppath]~)
-    =^  cards  state  init-turf:hc
+    =^  cards  state  init-terraquest:hc
     cards^this
   ::
-      %set-turf
+      %set-terraquest
     =+  !<([size=vec2 offset=svec2] vase)
-    =^  cards  state  (give-pond-goal:hc dtid:hc set-turf+(default-turf:gen our.bowl size offset ~))
+    =^  cards  state  (give-pond-goal:hc dtid:hc set-terraquest+(default-terraquest:gen our.bowl size offset ~))
     cards^this
   ::
       %add-shade
@@ -242,27 +242,27 @@
     =^  cards  state  (give-pond-goal:hc dtid:hc chat+[our.bowl now.bowl !<(@t vase)])
     cards^this
   ::
-      %del-turf
-    =^  cards  state  (give-pond-goal:hc dtid:hc [%del-turf ~])
+      %del-terraquest
+    =^  cards  state  (give-pond-goal:hc dtid:hc [%del-terraquest ~])
     cards^this
   ::
-      %wipe-turf
+      %wipe-terraquest
     =.  pub-pond  (wipe:du-pond dppath)
     `this
   ::
-      %public-turf
+      %public-terraquest
     =^  cards  pub-pond  (public:du-pond [dppath]~)
     cards^this
   ::
-      %secret-turf
+      %secret-terraquest
     =^  cards  pub-pond  (secret:du-pond [dppath]~)
     cards^this
   ::
-      %open-turf
+      %open-terraquest
     =^  cards  pub-pond  (allow:du-pond [!<(@p vase)]~ [dppath]~)
     cards^this
   ::
-      %kill-turf
+      %kill-terraquest
     =^  cards  pub-pond  (kill:du-pond [dppath]~)
     cards^this
   ::
@@ -271,14 +271,14 @@
     kick-all-subs:hc
   :: Sub Pokes
   ::
-      %surf-turf
+      %surf-terraquest
     =^  cards  sub-pond  
-      (surf:da-pond !<(@p (slot 2 vase)) %turf pond+!<(path (slot 3 vase)))
+      (surf:da-pond !<(@p (slot 2 vase)) %terraquest pond+!<(path (slot 3 vase)))
     [cards this]
   ::
-      %quit-turf
+      %quit-terraquest
     =.  sub-pond  
-      (quit:da-pond !<(@p (slot 2 vase)) %turf pond+!<(path (slot 3 vase)))
+      (quit:da-pond !<(@p (slot 2 vase)) %terraquest pond+!<(path (slot 3 vase)))
     `this
   ::
     ::   %mist-stir
@@ -298,17 +298,17 @@
     cards^this
       %mist-stir
     =/  stir  !<(stir:mist (fled vase))
-    :: =/  target  ship.turf-id.stir
+    :: =/  target  ship.terraquest-id.stir
     :: ?:  =(our.bowl target)
     =^  cards  state  (stir-mist:hc `src.bowl stir)
     cards^this
     :: :_  this
-    :: [%pass [%mist-stir (drop id.stir)] %agent [target %turf] %poke [%mist-stir vase]]~
+    :: [%pass [%mist-stir (drop id.stir)] %agent [target %terraquest] %poke [%mist-stir vase]]~
   ::
       %pond-stir
     =/  stir  !<(stir:pond vase)
     :: ~&  [%pond-stir stir]
-    =/  target  ship.turf-id.stir
+    =/  target  ship.terraquest-id.stir
     =/  vita-card  (active:vita-client bowl)
     ?:  =(our.bowl target)
       =^  cards  state  (stir-pond:hc `src.bowl stir)
@@ -317,7 +317,7 @@
     ?>  =(our src):bowl
     :_  this
     :-  vita-card
-    [%pass /pond-stir %agent [target %turf] %poke [%pond-stir vase]]~
+    [%pass /pond-stir %agent [target %terraquest] %poke [%pond-stir vase]]~
   ::
       %pond-goal
     ?>  =(our src):bowl
@@ -339,20 +339,20 @@
     ?>  =(our src):bowl
     =/  cutoff  !<(@dr vase)
     :: ~&  ['got kick nappers' cutoff]
-    =/  uturf  (default-turf:hc)
+    =/  uterraquest  (default-terraquest:hc)
     =/  ted-cards  (patrol-nappers:hc nap-patrol-interval nap-patrol-cutoff)
-    ?~  uturf  ted-cards^this
-    =*  turf  u.uturf
+    ?~  uterraquest  ted-cards^this
+    =*  terraquest  u.uterraquest
     =/  =goals:pond
-      %+  murn  ~(tap by players.ephemera.turf)
+      %+  murn  ~(tap by players.ephemera.terraquest)
       |=  [=ship =player]
       ^-  (unit cur-grit:pond)
       ?~  wake.player  ~
       ?:  =(ship our.bowl)  ~
       ?:  (gth (add u.wake.player cutoff) now.bowl)  ~
       `[%del-player ship]
-    =/  =turf-id  (ship-ppath-to-turf-id our.bowl dppath)
-    =^  cards  state  (give-pond:hc turf-id goals)
+    =/  =terraquest-id  (ship-ppath-to-terraquest-id our.bowl dppath)
+    =^  cards  state  (give-pond:hc terraquest-id goals)
     (weld cards ted-cards)^this
   ::
   ::
@@ -364,17 +364,17 @@
     :: ?-    msg=!<($%(from:da-pond from:da-mist) (fled vase))
     ?-    msg
         [pond-path *]
-      ~?  stale.msg  "turf from {<from.msg>} on {<src.msg>} is stale"
-      :: ~?  ?=(^ turf.rock.msg)  "last turf from {<from.msg>} on {<src.msg>} is of size: {<size.plot.u.turf.rock.msg>}"
-      =/  this-turf-id=turf-id  [src.msg ;;(path +.path.msg)]
-      =/  this-turf-path=path  (turf-id-to-path this-turf-id)
+      ~?  stale.msg  "terraquest from {<from.msg>} on {<src.msg>} is stale"
+      :: ~?  ?=(^ terraquest.rock.msg)  "last terraquest from {<from.msg>} on {<src.msg>} is of size: {<size.plot.u.terraquest.rock.msg>}"
+      =/  this-terraquest-id=terraquest-id  [src.msg ;;(path +.path.msg)]
+      =/  this-terraquest-path=path  (terraquest-id-to-path this-terraquest-id)
       =/  =stirred:pond
         ?~  wave.msg
           [%rock rock.msg]
         [%wave (foam foam.u.wave.msg) grits.u.wave.msg]
-      =/  give-paths=(list path)  [this-turf-path]~
+      =/  give-paths=(list path)  [this-terraquest-path]~
       :: ???
-      :: =?  give-paths  =((ctid:hc) `this-turf-id)
+      :: =?  give-paths  =((ctid:hc) `this-terraquest-id)
       ::   :: ???
       ::   [/pond give-paths]
       :_  this
@@ -389,9 +389,9 @@
         ?~  tid  %.n
         =/  we-are-host  =(our.bowl ship.u.tid)
         :: ~&  'we are host'^we-are-host
-        =/  turf-exists  (turf-exists:hc u.tid)
-        :: ~&  'turf exists'^turf-exists
-        &(we-are-host turf-exists)
+        =/  terraquest-exists  (terraquest-exists:hc u.tid)
+        :: ~&  'terraquest exists'^terraquest-exists
+        &(we-are-host terraquest-exists)
       ?:  tid-relevant
         :: ~&  "updating avatar of {<src.msg>} in {<(need tid)>}"
         =^  cards  state  (give-pond-goal:hc (need tid) set-avatar+[src.msg avatar.rock.msg])
@@ -428,9 +428,9 @@
     =^  cards  sub-pond  (apply:da-pond res)
     :_  this
     ?.  ?=(%future what.res)  cards
-    ~&  'turf too advanced! retreat!'
+    ~&  'terraquest too advanced! retreat!'
     :_  cards
-    (give-pond-future:hc (ship-ppath-to-turf-id src.bowl path.res))
+    (give-pond-future:hc (ship-ppath-to-terraquest-id src.bowl path.res))
   ::
       %sss-mist
     =/  res  !<(into:da-mist (fled vase))
@@ -450,7 +450,7 @@
     ?+    -.msg  `this
         [%pond *]
       :_  this
-      ~[(give-pond-unavailable:hc (ship-ppath-to-turf-id +<.msg -.msg))]
+      ~[(give-pond-unavailable:hc (ship-ppath-to-terraquest-id +<.msg -.msg))]
     ==
   ==
 ++  on-watch
@@ -460,12 +460,12 @@
   ?+  path  (on-watch:def path)
   :: ?+  path  `this
       [%pond *]
-    =/  id=turf-id
+    =/  id=terraquest-id
       %+  fall
-        (path-to-turf-id path)
+        (path-to-terraquest-id path)
       (fall (ctid:hc) dtid:hc)
     ?>  =(our src):bowl
-    =/  sub-key  (turf-id-to-sub-key id)
+    =/  sub-key  (terraquest-id-to-sub-key id)
     :: ~&  ['sub key' sub-key]
     =^  cards-1  sub-pond
       ?:  =(our.bowl ship.id)  `sub-pond
@@ -497,7 +497,7 @@
     %-  ~(any by sup.bowl)
     |=  [=ship pat=path]
     |(=(/mist pat) ?=([%pond *] pat))
-  :: ~&  ['is there a client subbed to a mist or turf?' left online]
+  :: ~&  ['is there a client subbed to a mist or terraquest?' left online]
   ?:  online  `this
   =/  cards  (delay-logout:hc ~s10)
   cards^this
@@ -511,13 +511,13 @@
       [%x %players *]
     ?>  =(our src):bowl
     =/  c-id  |2.path
-    =/  id=turf-id  [our.bowl (slag 2 c-id)]
-    =/  ppath  (turf-id-to-ppath id)
+    =/  id=terraquest-id  [our.bowl (slag 2 c-id)]
+    =/  ppath  (terraquest-id-to-ppath id)
     =/  p  (~(gut by read:du-pond) ppath ~)
     ?~  p  `~
-    ?~  turf.rock.p  `~
-    =*  turf  u.turf.rock.p
-    =/  players  ~(key by players.ephemera.turf)
+    ?~  terraquest.rock.p  `~
+    =*  terraquest  u.terraquest.rock.p
+    =/  players  ~(key by players.ephemera.terraquest)
     ``noun+!>(players)
       :: [%x %dbug %state]
       :: *  ``noun+!<(~)
@@ -586,7 +586,7 @@
 ++  dtid  [our.bowl /]
 ++  ctid
   |.
-  ^-  (unit turf-id)
+  ^-  (unit terraquest-id)
   ?~  dfm=(default-mist)  ~
   ctid.u.dfm
 ++  default-mist-exists
@@ -602,31 +602,31 @@
   |.
   ^-  (unit rock:pond)
   ((lift |=([* =rock:pond] rock)) (~(get by read:du-pond) dppath))
-++  default-turf
+++  default-terraquest
   |.
-  ^-  (unit turf)
+  ^-  (unit terraquest)
   =/  urok  (default-rock)
   ?~  urok  ~
   :: ?.  ?=(rock-v:pond -.u.urok)  ~
-  turf.u.urok
-++  default-turf-exists
+  terraquest.u.urok
+++  default-terraquest-exists
   |.
   =+  (default-rock)
   ?~  -  %.n
-  ?=(^ turf.u.-)
-++  init-turf
+  ?=(^ terraquest.u.-)
+++  init-terraquest
   ^-  (quip card _state)
   =.  pub-pond  (rule:du-pond dppath `30 30)
-  (give-pond-goal dtid set-turf+(default-turf:gen our.bowl [15 13] [--0 --0] ~))
+  (give-pond-goal dtid set-terraquest+(default-terraquest:gen our.bowl [15 13] [--0 --0] ~))
 ++  init-defaults
   |.
   ^-  (quip card _state)
   :: ~&  "trying to init defaults. pub-pond wyt: {<~(wyt by +.pub-pond)>}"
   =^  cards  state
     :: ~&  dppath
-    :: ~&  (default-turf-exists)
-    ?:  (default-turf-exists)  `state
-    init-turf
+    :: ~&  (default-terraquest-exists)
+    ?:  (default-terraquest-exists)  `state
+    init-terraquest
   =^  more-cards  state
     ?:  (default-mist-exists)  `state
     init-default-mist
@@ -634,16 +634,16 @@
 :: ++  upgrade
 ::   |.
 ::   ^-  (quip card _state)
-::   :: todo: upgrade mist and go through all turfs
+::   :: todo: upgrade mist and go through all terraquests
 ::   =^  cards  state  (give-pond-goal dtid [%upgrade ~])
-::   :: =.  pub-turf  (wipe:du-pond dppath)  :: todo: should we wipe? does it matter?
+::   :: =.  pub-terraquest  (wipe:du-pond dppath)  :: todo: should we wipe? does it matter?
 ::   cards^state
 ::
-++  turf-exists
-  |=  id=turf-id
+++  terraquest-exists
+  |=  id=terraquest-id
   ^-  ?
   ?=  ^
-  (~(get by read:du-pond) (turf-id-to-ppath id))
+  (~(get by read:du-pond) (terraquest-id-to-ppath id))
 ::
 ++  config
   ^-  config:vita-client
@@ -654,17 +654,17 @@
   ^-  ^local
   [config closet]
 ++  pond-stir-card
-  |=  [=turf-id =goal:pond]
+  |=  [=terraquest-id =goal:pond]
   ^-  card
   =/  stir=stir:pond
-    :*  turf-id
+    :*  terraquest-id
         ~
         [goal]~
     ==
   :*  %pass
-      /pond-stir/(scot %p ship.turf-id)
+      /pond-stir/(scot %p ship.terraquest-id)
       %agent
-      [ship.turf-id %turf]
+      [ship.terraquest-id %terraquest]
       [%poke %pond-stir !>(stir)]
   ==
 ++  mist-stir-card
@@ -678,7 +678,7 @@
   :*  %pass
       /mist-stir/(scot %p who)
       %agent
-      [who %turf]
+      [who %terraquest]
       [%poke %mist-stir !>([stir])]
   ==
 ::
@@ -735,14 +735,14 @@
               ::  /port-offer-reject
             of.roar
           [%port-offer-rejected our.bowl from.roar]
-        %turf-join
+        %terraquest-join
           =^  cards  sub-pond
-            ?:  =(our.bowl ship.turf-id.roar)  `sub-pond
-            (surf:da-pond (turf-id-to-sub-key turf-id.roar))
+            ?:  =(our.bowl ship.terraquest-id.roar)  `sub-pond
+            (surf:da-pond (terraquest-id-to-sub-key terraquest-id.roar))
           cards^state
-        %turf-exit
+        %terraquest-exit
           =.  sub-pond
-            (quit:da-pond (turf-id-to-sub-key turf-id.roar))
+            (quit:da-pond (terraquest-id-to-sub-key terraquest-id.roar))
           :-  ?~  old-tid  ~
               :_  ~
               %+  pond-stir-card
@@ -750,14 +750,14 @@
                 u.old-tid
               [%del-player our.bowl]
           state
-        %turf-gone
+        %terraquest-gone
           :_  state
           :_  ~
-          (give-pond-unavailable turf-id.roar)
+          (give-pond-unavailable terraquest-id.roar)
         %kicked
           :_  state
           :_  ~
-          (give-pond-kicked turf-id.roar)
+          (give-pond-kicked terraquest-id.roar)
       ==
     (weld cards new-cards)^state
   =^  pond-cards=(list card)  state  (sync-avatar)
@@ -779,7 +779,7 @@
   |=  [src=(unit ship) =stir:pond]
   ^-  (quip card _state)
   :: ~&  "start to stir pond. stir: {<goal>} pub-pond wyt: {<~(wyt by +.pub-pond)>}"
-  =/  ppath  (turf-id-to-ppath turf-id.stir)
+  =/  ppath  (terraquest-id-to-ppath terraquest-id.stir)
   =/  =foam  `foam`[*cur-foam-v id.stir src `now.bowl]
   =^  [ssio-cards=(list card) =roars:pond =grits:pond]  pub-pond
     %-  (filter:de-pond roars:pond)
@@ -791,7 +791,7 @@
     ==
   =/  cards=(list card)
     =/  =stirred:pond  [%wave foam grits]
-    [%give %fact [(turf-id-to-path turf-id.stir)]~ %pond-stirred !>(stirred)]~
+    [%give %fact [(terraquest-id-to-path terraquest-id.stir)]~ %pond-stirred !>(stirred)]~
   =^  roar-cards=(list card)  state
     %+  roll  roars
     |=  [=roar:pond [cards=(list card) sub-state=_state]]
@@ -802,21 +802,21 @@
         :_  state
         :_  ~
         %+  pond-stir-card
-            ::  [%portal-request (scot %ud from.roar) path.turf-id.stir]
+            ::  [%portal-request (scot %ud from.roar) path.terraquest-id.stir]
           for.roar
-        [%portal-requested for=turf-id.stir at=from.roar]
+        [%portal-requested for=terraquest-id.stir at=from.roar]
           %portal-retract
         :_  state
         :_  ~
         %+  pond-stir-card
             ::  /portal-retract
           for.roar
-        [%portal-retracted for=turf-id.stir at=from.roar]
+        [%portal-retracted for=terraquest-id.stir at=from.roar]
           %portal-confirm
         :_  state
         :_  ~
         %+  pond-stir-card
-            ::  [%portal-confirm (scot %ud from.roar) path.turf-id.stir]
+            ::  [%portal-confirm (scot %ud from.roar) path.terraquest-id.stir]
           for.roar
         [%portal-confirmed from=at.roar at=from.roar]
           %portal-discard
@@ -829,11 +829,11 @@
         ::
           %portal-hark
         :_  state
-        =/  turf-path  (turf-id-to-path turf-id.stir)
-        =/  =id:hark  (end 7 (shas %turf-portal eny.bowl))
+        =/  terraquest-path  (terraquest-id-to-path terraquest-id.stir)
+        =/  =id:hark  (end 7 (shas %terraquest-portal eny.bowl))
         :: ~&  ["using id" id]
-        =/  wer=path  :(weld turf-path /portal [(crip (a-co:co from.roar))]~)
-        =/  =rope:hark  [~ ~ %turf wer]
+        =/  wer=path  :(weld terraquest-path /portal [(crip (a-co:co from.roar))]~)
+        =/  =rope:hark  [~ ~ %terraquest wer]
         =/  is-link  !=((is-host our.bowl) (is-host ship.for.roar))
         =/  msg=content:hark
           ?:  is-link
@@ -848,15 +848,15 @@
               ' has left your town'
             ==
           ?-  event.roar
-            %requested  ' would like to make a portal to your turf'
-            %retracted  ' no longer wants to make a portal to your turf'
-            %confirmed  ' has accepted your portal to their turf'
-            %rejected   ' has rejected your portal to their turf'
-            %discarded  ' has removed the portal between your turf and theirs'
+            %requested  ' would like to make a portal to your terraquest'
+            %retracted  ' no longer wants to make a portal to your terraquest'
+            %confirmed  ' has accepted your portal to their terraquest'
+            %rejected   ' has rejected your portal to their terraquest'
+            %discarded  ' has removed the portal between your terraquest and theirs'
           ==
         =/  con=(list content:hark)  ~[[%ship ship.for.roar] msg]
         :: clicking the notification takes you to
-        :: /apps/turf/?grid-note=%2Fpond%2F~nec%2Fportal%2F12
+        :: /apps/terraquest/?grid-note=%2Fpond%2F~nec%2Fportal%2F12
         =/  =action:hark  [%add-yarn & & id rope now.bowl con wer ~]
         [%pass /hark %agent [our.bowl %hark] %poke [%hark-action !>(action)]]~
         ::
@@ -872,32 +872,32 @@
         :_  ~
         %+  mist-stir-card
           ship.roar
-        [%port-offered for.roar `[turf-id.stir from.roar at.roar]]
+        [%port-offered for.roar `[terraquest-id.stir from.roar at.roar]]
           %port-reject
         :_  state
         :_  ~
         %+  mist-stir-card
           ship.roar
-        [%port-rejected turf-id.stir]
+        [%port-rejected terraquest-id.stir]
           %player-add
-        =^  cards  sub-mist  (surf:da-mist ship.roar %turf dmpath)
+        =^  cards  sub-mist  (surf:da-mist ship.roar %terraquest dmpath)
         =/  mist-card=card
           %+  mist-stir-card
             ship.roar
-          [%port-accepted turf-id.stir]
+          [%port-accepted terraquest-id.stir]
         [mist-card cards]^state
           %player-del
-        =.  sub-mist  (quit:da-mist ship.roar %turf dmpath)
+        =.  sub-mist  (quit:da-mist ship.roar %terraquest dmpath)
         :_  state
         :_  ~
         %+  mist-stir-card
           ship.roar
-        [%kicked turf-id.stir]
+        [%kicked terraquest-id.stir]
           %host-call
         :_  state
         :_  ~
         =/  call-id=path
-          (weld /turf/(scot %p src.bowl) path.turf-id.stir)
+          (weld /terraquest/(scot %p src.bowl) path.terraquest-id.stir)
         =/  waves
           :-  [%set-confirm %.y]
           :-  [%set-visibility %public]
@@ -910,7 +910,7 @@
         :*  %pass
             /host-call
             %agent
-            [our.bowl %turf-rally]
+            [our.bowl %terraquest-rally]
             [%poke %rally-action !>([%0 [our.bowl call-id] [%waves waves]~])]
         ==
       ==
@@ -918,19 +918,19 @@
   :: ~&  "end of stir pond. stir: {<goal>} pub-pond wyt: {<~(wyt by +.pub-pond)>}"
   [:(weld ssio-cards cards roar-cards) state] :: cards before roar-cards in case we poke ourselves
 ++  give-pond
-  |=  [=turf-id =goals:pond]
+  |=  [=terraquest-id =goals:pond]
   ^-  (quip card _state)
   :: ~&  "trying to give pond. pub-pond wyt: {<~(wyt by +.pub-pond)>}"
-  (stir-pond ~ turf-id ~ goals)
+  (stir-pond ~ terraquest-id ~ goals)
 ++  give-pond-goal
-  |=  [=turf-id =goal:pond]
-  (give-pond turf-id [goal]~)
+  |=  [=terraquest-id =goal:pond]
+  (give-pond terraquest-id [goal]~)
 ++  give-pond-rock
-  |=  [id=turf-id on-watch=?]
+  |=  [id=terraquest-id on-watch=?]
   ^-  (quip card _state)
   :_  state
   :: ~&  ["trying to give pond rock to client" id]
-  =/  sub-key  (turf-id-to-sub-key id)
+  =/  sub-key  (terraquest-id-to-sub-key id)
   :: ?>  =(our.bowl ship.id)
   =/  =rock:pond
     ?:  =(our.bowl ship.id)
@@ -940,20 +940,20 @@
   =/  =stirred:pond  [%rock rock]
   =/  give-paths
     ?:  on-watch  ~
-    [(turf-id-to-path id)]~
+    [(terraquest-id-to-path id)]~
   [%give %fact give-paths %pond-stirred !>(stirred)]~
 ++  give-pond-future
-  |=  id=turf-id
+  |=  id=terraquest-id
   ^-  card
-  [%give %fact [(turf-id-to-path id)]~ %pond-stirred !>(future+~)]
+  [%give %fact [(terraquest-id-to-path id)]~ %pond-stirred !>(future+~)]
 ++  give-pond-unavailable
-  |=  id=turf-id
+  |=  id=terraquest-id
   ^-  card
-  [%give %fact [(turf-id-to-path id)]~ %pond-stirred !>(unavailable+~)]
+  [%give %fact [(terraquest-id-to-path id)]~ %pond-stirred !>(unavailable+~)]
 ++  give-pond-kicked
-  |=  id=turf-id
+  |=  id=terraquest-id
   ^-  card
-  [%give %fact [(turf-id-to-path id)]~ %pond-stirred !>(kicked+~)]
+  [%give %fact [(terraquest-id-to-path id)]~ %pond-stirred !>(kicked+~)]
 ++  give-mist-rock
   |=  [mpath=mist-path on-watch=?]
   ^-  (quip card _state)
@@ -972,7 +972,7 @@
   =/  mi  (default-mist)
   ?~  mi  `state 
   ?~  ctid.u.mi  `state
-  ?.  &(=(our.bowl ship.u.ctid.u.mi) (turf-exists u.ctid.u.mi))
+  ?.  &(=(our.bowl ship.u.ctid.u.mi) (terraquest-exists u.ctid.u.mi))
     `state
   (give-pond-goal u.ctid.u.mi set-avatar+[our.bowl avatar.u.mi])
 ++  del-player
@@ -985,12 +985,12 @@
   =/  rock  (default-rock)
   ?~  rock  `state
   :: ?.  ?=(rock-v:pond -.u.rock)  `state
-  ?~  turf.u.rock  `state
-  =*  turf  u.turf.u.rock
+  ?~  terraquest.u.rock  `state
+  =*  terraquest  u.terraquest.u.rock
   %+  give-pond-goal   dtid
-  :-  %set-turf
-  %=  turf
-    skye.plot  (~(uni by skye.plot.turf) default-skye:gen)
+  :-  %set-terraquest
+  %=  terraquest
+    skye.plot  (~(uni by skye.plot.terraquest) default-skye:gen)
   ==
 ::
 ++  kick-all-subs
@@ -999,21 +999,21 @@
 ++  start-nap-patrol
   |=  [delay=@dr cutoff=@dr]
   ^-  (list card)
-  =/  tid  'turf-nap-patrol'
+  =/  tid  'terraquest-nap-patrol'
   =/  ta-now  `@ta`(scot %da now.bowl)
   :-  [%pass /thread/[tid]/[ta-now] %agent [our.bowl %spider] %poke %spider-stop !>([tid %.y])]
   (patrol-nappers delay cutoff)
 ++  patrol-nappers
   |=  [delay=@dr cutoff=@dr]
   ^-  (list card)
-  =/  tid  'turf-nap-patrol'
+  =/  tid  'terraquest-nap-patrol'
   =/  ta-now  `@ta`(scot %da now.bowl)
   =/  start-args  [~ `tid byk.bowl(r da+now.bowl) %nap-patrol !>([delay cutoff])]
   [%pass /thread/[tid]/[ta-now] %agent [our.bowl %spider] %poke %spider-start !>(start-args)]~
 ++  delay-logout
   |=  delay=@dr
   ^-  (list card)
-  =/  tid  'turf-delayed-logout'
+  =/  tid  'terraquest-delayed-logout'
   =/  ta-now  `@ta`(scot %da now.bowl)
   =/  start-args  [~ `tid byk.bowl(r da+now.bowl) %delayed-logout !>(delay)]
   :: =/  start-args  [~ `tid byk.bowl(r da+now.bowl) %delayed-logout !>(~h1)]
@@ -1025,7 +1025,7 @@
 ++  dont-logout
   |.
   ^-  card
-  =/  tid  'turf-delayed-logout'
+  =/  tid  'terraquest-delayed-logout'
   =/  ta-now  `@ta`(scot %da now.bowl)
   [%pass /thread/[tid]/[ta-now] %agent [our.bowl %spider] %poke %spider-stop !>([tid %.y])]
 --  --

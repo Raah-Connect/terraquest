@@ -8,7 +8,7 @@ import {
   input,
   jClone,
   toPairs,
-  turfIdToName,
+  terraquestIdToName,
   vec2,
 } from 'lib/utils.js';
 import { newEffect, newEffectArg, newReflex } from 'lib/effects.js';
@@ -281,7 +281,7 @@ function ArgInput(props) {
             $value={updatePortal}
             options={Object.entries(state.e.portals).map(
               ([portalId, portal]) => {
-                return [portalId, turfIdToName(portal.for)];
+                return [portalId, terraquestIdToName(portal.for)];
               },
             )}
           />

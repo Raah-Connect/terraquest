@@ -1,5 +1,5 @@
 /-  pond
-/+  dejs=turf-dejs
+/+  dejs=terraquest-dejs
 |_  stir=stir:pond
   ++  grow
     |%

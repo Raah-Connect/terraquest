@@ -12,13 +12,13 @@
     "build": "vite build",
     "serve": "vite preview",
     "_glob": "bin/install.sh -g $GLOBBER_DESK",
-    "_desk": "bin/install.sh $TURF_DESK",
-    "_desk2": "bin/install.sh $TURF_DESK2",
-    "_desk3": "bin/install.sh $TURF_DESK3",
-    "_desks": "bin/install.sh $TURF_DESK & bin/install.sh $TURF_DESK2",
-    "_deskss": "bin/install.sh $TURF_DESK & bin/install.sh $TURF_DESK2 & bin/install.sh $TURF_DESK3",
-    "_desk-dist": "bin/install.sh $TURF_DIST_DESK",
-    "_desk-watch": "bin/install.sh -w $TURF_DESK",
+    "_desk": "bin/install.sh $TERRAQUEST_DESK",
+    "_desk2": "bin/install.sh $TERRAQUEST_DESK2",
+    "_desk3": "bin/install.sh $TERRAQUEST_DESK3",
+    "_desks": "bin/install.sh $TERRAQUEST_DESK & bin/install.sh $TERRAQUEST_DESK2",
+    "_deskss": "bin/install.sh $TERRAQUEST_DESK & bin/install.sh $TERRAQUEST_DESK2 & bin/install.sh $TERRAQUEST_DESK3",
+    "_desk-dist": "bin/install.sh $TERRAQUEST_DIST_DESK",
+    "_desk-watch": "bin/install.sh -w $TERRAQUEST_DESK",
     "glob": "dotenv -c -- npm run _glob",
     "desk": "dotenv -c -- npm run _desk",
     "desk2": "dotenv -c -- npm run _desk2",
@@ -30,18 +30,18 @@
     "dist": "npm run build && npm run glob",
     "_get-glob": "bin/get_glob.sh $GLOBBER_DESK",
     "get-glob": "dotenv -c -- npm run _get-glob",
-    "_commit": "bin/commit.sh $TURF_DESK",
+    "_commit": "bin/commit.sh $TERRAQUEST_DESK",
     "commit": "dotenv -c -- npm run _commit",
-    "_urbit": "bash -c -- $TURF_DESK/../.run #This (and _urbit2) invokes bash solely because the user may have set $TURF_DESK to something including ~, which bash will expand as $HOME but some other shells may not.",
-    "_urbit2": "bash -c -- $TURF_DESK2/../.run",
+    "_urbit": "bash -c -- $TERRAQUEST_DESK/../.run #This (and _urbit2) invokes bash solely because the user may have set $TERRAQUEST_DESK to something including ~, which bash will expand as $HOME but some other shells may not.",
+    "_urbit2": "bash -c -- $TERRAQUEST_DESK2/../.run",
     "urbit": "dotenv -c -- npm run _urbit",
     "urbit2": "dotenv -c -- npm run _urbit2",
-    "_test": "echo \"$TURF_DESK\"",
+    "_test": "echo \"$TERRAQUEST_DESK\"",
     "test": "dotenv -c -- npm run _test"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/johnhyde/turf.git"
+    "url": "git+https://github.com/Raah-Connect/terraquest.git"
   },
   "keywords": [
     "urbit",
@@ -70,7 +70,7 @@
     "urbit-ob": "^5.0.1"
   },
   "bugs": {
-    "url": "https://github.com/johnhyde/turf/issues"
+    "url": "https://github.com/Raah-Connect/terraquest/issues"
   },
-  "homepage": "https://github.com/johnhyde/turf#readme"
+  "homepage": "https://github.com/Raah-Connect/terraquest#readme"
 }

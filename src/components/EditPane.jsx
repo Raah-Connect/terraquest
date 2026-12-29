@@ -2,7 +2,7 @@ import { batch, createMemo, createSelector, onCleanup } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { useState } from 'stores/state.jsx';
 import { bind, input, isTextInputFocused } from 'lib/utils.js';
-import { getShadeWithForm, getTile, isSpecialFormId } from 'lib/turf.js';
+import { getShadeWithForm, getTile, isSpecialFormId } from 'lib/terraquest.js';
 import Button from '@/Button.jsx';
 import FormEditor from '@/FormEditor.jsx';
 import ShadeEditor from '@/ShadeEditor.jsx';

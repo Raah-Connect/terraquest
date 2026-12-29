@@ -1,16 +1,16 @@
 import { createEffect, createRoot, on } from 'solid-js';
 import { useState } from 'stores/state';
 import { dirs, pixelsToTiles, vec2 } from 'lib/utils';
-import { isInTurf } from 'lib/turf';
+import { isInTerraQuest } from 'lib/terraquest';
 import { Shade } from './shade';
 
 export class Preview extends Phaser.GameObjects.Container {
-  constructor(scene, turfId) {
+  constructor(scene, terraquestId) {
     const state = useState();
-    const turf = () => state.ponds[turfId]?.ether;
+    const terraquest = () => state.ponds[terraquestId]?.ether;
     super(scene, 0, 0);
     this.s = state;
-    this.turf = turf;
+    this.terraquest = terraquest;
     this.shade = null;
     this.setDepth(Number.MAX_SAFE_INTEGER); // lol
     this.setupEffects();
@@ -19,7 +19,7 @@ export class Preview extends Phaser.GameObjects.Container {
   }
 
   get t() {
-    return this.turf();
+    return this.terraquest();
   }
 
   setupEffects() {
@@ -35,11 +35,11 @@ export class Preview extends Phaser.GameObjects.Container {
           if (typeof editor.huskToPlace.shade === 'object') {
             placingShade = editor.huskToPlace.shade;
           } else {
-            placingShade = this.turf().cave[editor.huskToPlace.shade];
+            placingShade = this.terraquest().cave[editor.huskToPlace.shade];
           }
         }
         this.removeAll(true);
-        if (this.turf() && (brushing || placing)) {
+        if (this.terraquest() && (brushing || placing)) {
           const formId = placing
             ? placingShade?.formId || '/portal'
             : editor.selectedFormId;
@@ -51,7 +51,7 @@ export class Preview extends Phaser.GameObjects.Container {
             pos: vec2(),
           };
           if (!shadeDef.formId) return;
-          this.shade = new Shade(this.scene, shadeDef, null, this.turf());
+          this.shade = new Shade(this.scene, shadeDef, null, this.terraquest());
           if (!this.shade.active) return;
           this.shade.setAlpha(0.7);
           this.add([this.shade]);
@@ -63,8 +63,8 @@ export class Preview extends Phaser.GameObjects.Container {
   }
 
   updatePointer(pointer) {
-    if (!this.turf()) return;
-    const tileSize = this.turf().tileSize.x;
+    if (!this.terraquest()) return;
+    const tileSize = this.terraquest().tileSize.x;
     const tilePos = pixelsToTiles(
       vec2(pointer.worldX, pointer.worldY),
       tileSize,
@@ -77,7 +77,7 @@ export class Preview extends Phaser.GameObjects.Container {
     const nextY = pointer.y + (pointer.y - pointer.prevPosition.y);
     const onEdge = nextX < 2 || nextY < 2 || nextX > cam.width - 2 ||
       nextY > cam.height - 2;
-    if (!onEdge && isInTurf(this.turf(), tilePos)) {
+    if (!onEdge && isInTerraQuest(this.terraquest(), tilePos)) {
       this.setVisible(true);
     } else {
       this.setVisible(false);

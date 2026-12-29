@@ -18,7 +18,7 @@ import { useState } from 'stores/state.jsx';
 export const PhoneContext = createContext();
 
 const [horn, _] = createResource(() => hornPromise);
-const incoming = () => horn()?.incomings?.['turf'];
+const incoming = () => horn()?.incomings?.['terraquest'];
 
 export function getPhone(state) {
   const [phone, $phone] = createStore({
@@ -95,7 +95,7 @@ export function getPhone(state) {
   createEffect(() => {
     if (incoming()) {
       incoming().addEventListener('dests-update', (e) => {
-        if (e.dap === 'turf') {
+        if (e.dap === 'terraquest') {
           $phone('rings', reconcile(horn().incoming));
         }
       });
@@ -129,7 +129,7 @@ export function getPhone(state) {
   });
 
   createEffect(() => {
-    const ourCrewIdPrefix = `/turf/${our}`;
+    const ourCrewIdPrefix = `/terraquest/${our}`;
     const ours = _phone.rings.filter((i) => {
       return (i.ship === state.c.host) &&
         (i.crewId.startsWith(ourCrewIdPrefix));

@@ -11,9 +11,9 @@ import * as api from 'lib/api.js';
 import {
   autofocus,
   jClone,
-  pathToTurfId,
+  pathToTerraQuestId,
   stripPathPrefix,
-  turfIdToName,
+  terraquestIdToName,
 } from 'lib/utils.js';
 import Modal from '@/Modal.jsx';
 import MediumButton from './MediumButton.jsx';
@@ -104,7 +104,7 @@ export default function Modals() {
                 <Match when={state.pondError.kind === 'future'}>
                   <p class='text-xl mb-4 text-center'>
                     {stripPathPrefix(state.pondError.id)}{' '}
-                    is running a newer version of Turf
+                    is running a newer version of TerraQuest
                   </p>
                   <p class='mb-2'>
                     You won't be able to visit until you get the latest software
@@ -128,7 +128,7 @@ export default function Modals() {
               <p class='text-xl mb-4 text-center'>
                 {state.c.id
                   ? `Teleporting to ${state.c.name}...`
-                  : 'You are in the void, not present in any turf'}
+                  : 'You are in the void, not present in any terraquest'}
               </p>
               {state.c.id && (
                 <p class='mb-2'>
@@ -166,7 +166,7 @@ export default function Modals() {
                 }}
               >
                 Return to{' '}
-                {turfIdToName(pathToTurfId(state.mist.possibleReturn()))}
+                {terraquestIdToName(pathToTerraQuestId(state.mist.possibleReturn()))}
               </button>
             </Show>
           </div>
@@ -175,53 +175,12 @@ export default function Modals() {
       <Show when={state.thisIsUs && state.p?.new} keyed>
         <Modal class='bg-teal-700 text-slate-100' onClose={optOut}>
           <p class='text-xl mb-4 text-center'>
-            Welcome to Turf!
+            Welcome to TerraQuest!
           </p>
           <p class='mb-2'>
             If you're ever confused about something, check the information in
             the ? tab in the top left.
           </p>
-          <p class='mb-2'>
-            If you're not on the mailing list, you're welcome to sign up here.
-          </p>
-          <form
-            action='https://jointurf.us17.list-manage.com/subscribe/post?u=0b6fd4dedf856064303a80d2c&amp;id=1575aff1a3&amp;f_id=006365e0f0'
-            method='post'
-            target='_blank'
-            class='flex flex-col items-center space-y-3'
-          >
-            <div>
-              <label for='mce-FNAME'>First Name</label>
-              <input
-                type='text'
-                name='FNAME'
-                class='ml-2 px-1.5 text-black rounded-md'
-                id='mce-FNAME'
-                value=''
-              />
-            </div>
-            <div>
-              <label for='mce-EMAIL'>Email Address</label>
-              <input
-                type='email'
-                name='EMAIL'
-                class='ml-2  px-1.5 text-black rounded-md'
-                id='mce-EMAIL'
-                value=''
-                required
-                placeholder='(required)'
-              />
-            </div>
-            <div hidden>
-              <input type='hidden' name='tags' value='7097484' />
-            </div>
-            <input
-              type='submit'
-              name='subscribe'
-              class='px-2 py-1 border border-white rounded-md'
-              value='Get the newsletter'
-            />
-          </form>
           <Show
             when={state.mist.config?.enabled !== undefined &&
               !state.mist.config.enabled}
@@ -242,11 +201,11 @@ export default function Modals() {
               You Are Opted Out of Usage Tracking
             </p>
             <p class='mb-2'>
-              Turf uses %vita to automatically track how many people are using
-              Turf each day.
+              TerraQuest uses %vita to automatically track how many people are using
+              TerraQuest each day.
             </p>
             <p class='mb-2'>
-              When enabled, Turf sends at most one message per day to{' '}
+              When enabled, TerraQuest sends at most one message per day to{' '}
               {state.mist.config.vitaParent}, saying that you used app.
             </p>
             <p class='italic'>

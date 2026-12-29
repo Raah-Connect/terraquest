@@ -40,7 +40,7 @@ export async function initApi() {
   connection = con;
   $connection = $con;
   console.log(`Initializing Urbit API at ${Date()}`);
-  api = new UrbitApi('', '', window.desk || 'turf');
+  api = new UrbitApi('', '', window.desk || 'terraquest');
   api.on('status-update', ({ status }) => {
     $connection(status);
   });
@@ -87,20 +87,20 @@ export async function subscribeToPool(
 ) {
   await unsubscribeToPool(id);
   return api.subscribe({
-    app: 'turf',
+    app: 'terraquest',
     path: id,
     event: (res) => {
       onRes(res);
     },
     err: (err) => {
       console.error(
-        `Subscription to turf${id} just got "err". Pool may not exist yet.`,
+        `Subscription to terraquest${id} just got "err". Pool may not exist yet.`,
         err,
       );
       onErr(err);
     },
     quit: (data) => {
-      console.error(`Subscription to turf${id} just got "quit"`, data);
+      console.error(`Subscription to terraquest${id} just got "quit"`, data);
       subscribeToPool(id, onRes, onErr, onQuit);
       onQuit(data);
     },
@@ -111,7 +111,7 @@ export async function sendWave(mark, path, goals, stirId) {
   stirId = stirId || uuidv4();
   try {
     await api.poke({
-      app: 'turf',
+      app: 'terraquest',
       mark,
       json: {
         path,
@@ -149,7 +149,7 @@ export async function sendMistWave(id, goals, stirId) {
 }
 
 export function scry(path) {
-  return api.scry({ app: 'turf', path });
+  return api.scry({ app: 'terraquest', path });
 }
 
 export async function getLocal() {
@@ -160,7 +160,7 @@ export async function getLocal() {
 
 export function ping() {
   return api.poke({
-    app: 'turf',
+    app: 'terraquest',
     mark: 'ping',
     json: null,
   });
@@ -168,7 +168,7 @@ export function ping() {
 
 export async function setVitaEnabled(enabled) {
   return api.poke({
-    app: 'turf',
+    app: 'terraquest',
     mark: 'vita-client',
     json: {
       'set-enabled': enabled,
@@ -210,10 +210,10 @@ export async function sendDM(patp, msg) {
 
 export function initRTC(iceServers) {
   window.rtc = rtc = new UrbitRTCApp(
-    'turf',
+    'terraquest',
     { iceServers },
     api,
-    'turf-switchboard',
+    'terraquest-switchboard',
   );
   rtc.initialize();
   rtc.addEventListener('incomingcall', (ring) => {
@@ -226,7 +226,7 @@ export function initRTC(iceServers) {
 }
 
 export function initHorn(rtc) {
-  let horn = new Horn(api, rtc, 'turf', { app: 'turf-rally' });
+  let horn = new Horn(api, rtc, 'terraquest', { app: 'terraquest-rally' });
   let incoming = horn.watchIncoming();
   incoming.addEventListener('dests-update', (e) => {
     console.log('incoming!', e);

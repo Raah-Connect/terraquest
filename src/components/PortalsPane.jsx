@@ -336,7 +336,7 @@ function InviteDialog(props) {
         New Event
       </p>
       <p class='text-center'>
-        Anyone with the event code will be able to join your turf for the
+        Anyone with the event code will be able to join your terraquest for the
         duration of the event. The event will be shared in the %portal app if
         you have it installed.
       </p>
@@ -369,7 +369,7 @@ function InviteDialog(props) {
       />
       <Show when={code()}>
         <p>
-          People can join your turf by pasting this command in chat.
+          People can join your terraquest by pasting this command in chat.
         </p>
         <div class='flex justify-center space-x-2'>
           {copied() || command()}

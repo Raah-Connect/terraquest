@@ -1,6 +1,6 @@
-/-  *turf
+/-  *terraquest
 /-  pold=pond-4
-/+  *turf
+/+  *terraquest
 =<
 |%
 ++  name  %pond
@@ -9,7 +9,7 @@
 +$  grit  ^grit
 +$  vrit  ^vrit
 +$  goal  ^goal
-+$  foam  ^foam  :: from sur/turf
++$  foam  ^foam  :: from sur/terraquest
 +$  voam  foam-all
 ++  urck  ^urck
 ++  ugrt  ^ugrt
@@ -17,7 +17,7 @@
 ++  wash  wash-grit
 --
 |%
-+$  rock  $+  pond-rock  [%5 =stir-ids turf=(unit turf)]
++$  rock  $+  pond-rock  [%5 =stir-ids terraquest=(unit terraquest)]
 +$  rock-v  _-:*rock
 +$  vock
   :: $%  [%future ~]
@@ -32,12 +32,12 @@
 +$  cur-grit
   $%  [%noop ~]
       [%wake ~]
-      [%set-turf =turf]
-      [%del-turf ~]
+      [%set-terraquest =terraquest]
+      [%del-terraquest ~]
       [%set-name name=@t]
       [%set-back back=background]
       [%set-autoconfirm-dinks confirm=?]
-      [%size-turf off-size]
+      [%size-terraquest off-size]
       [%add-form form-spec]
       [%del-form =form-id]
       [%add-shade add-shade-spec]
@@ -58,7 +58,7 @@
       [%add-dink =portal-id]
       [%del-dink =portal-id]
       ::  end secret grits
-      [%add-portal for=turf-id at=(unit portal-id)]
+      [%add-portal for=terraquest-id at=(unit portal-id)]
       [%del-portal =portal-id loud=?]
       [%set-portal-outlet =portal-id =outlet]
       [%confirm-portal =portal-id]
@@ -90,7 +90,7 @@
 ::
 +$  stir
   $+  pond-stir
-  $:  =turf-id
+  $:  =terraquest-id
       id=stir-id
       =goals
   ==
@@ -109,7 +109,7 @@
   $:  %create-bridge
       shade=?(shade-id add-shade-spec) 
       trigger=root-condition
-      portal=?(portal-id turf-id)
+      portal=?(portal-id terraquest-id)
   ==
 +$  goal
   $%  cur-grit
@@ -128,8 +128,8 @@
       create-bridge-goal
       ::  we are receiving updates about a peer's portal
       ::  these are produced from roars of various goals
-      [%portal-requested for=turf-id at=portal-id]
-      [%portal-retracted for=turf-id at=portal-id]
+      [%portal-requested for=terraquest-id at=portal-id]
+      [%portal-retracted for=terraquest-id at=portal-id]
       ::
       [%port-offer-accepted =ship from=portal-id]
       [%port-offer-rejected =ship from=portal-id]
@@ -137,17 +137,17 @@
   ==
 +$  goals  (list goal)
 ::
-:: roars are turf-scoped effects emitted by filters
+:: roars are terraquest-scoped effects emitted by filters
 :: which update state and produce cards
 +$  portal-event  ?(%requested %retracted %confirmed %rejected %discarded)
 +$  roar
-  $%  [%portal-request from=portal-id for=turf-id]
-      [%portal-retract from=portal-id for=turf-id]
-      [%portal-confirm from=portal-id for=turf-id at=portal-id]
-      [%portal-discard for=turf-id at=portal-id]
-      [%portal-hark event=portal-event from=portal-id for=turf-id]
-      [%port =ship for=turf-id at=portal-id]
-      [%port-offer =ship from=portal-id for=turf-id at=portal-id]
+  $%  [%portal-request from=portal-id for=terraquest-id]
+      [%portal-retract from=portal-id for=terraquest-id]
+      [%portal-confirm from=portal-id for=terraquest-id at=portal-id]
+      [%portal-discard for=terraquest-id at=portal-id]
+      [%portal-hark event=portal-event from=portal-id for=terraquest-id]
+      [%port =ship for=terraquest-id at=portal-id]
+      [%port-offer =ship from=portal-id for=terraquest-id at=portal-id]
       [%port-reject =ship]
       [%player-add =ship]
       [%player-del =ship]
@@ -177,7 +177,7 @@
     ==
       %in
     ::
-    $?  %size-turf
+    $?  %size-terraquest
         %add-form  %del-form
         %add-shade  %del-shade
         %move-shade
@@ -193,7 +193,7 @@
     :: %claim
     ::   %take
     ::
-    $?  %set-turf  %del-turf
+    $?  %set-terraquest  %del-terraquest
         %set-name  %set-back
         %set-autoconfirm-dinks
         %set-default-perm
@@ -228,26 +228,26 @@
   =?  stir-ids.rock  &(?=(^ src) ?=(^ id))
     (~(put by stir-ids.rock) (need src) (need id))
   :+  -.rock  stir-ids.rock
-  ?:  ?=([%set-turf *] grit)  `turf.grit
-  :: only %set-turf can change a null turf
-  ?:  ?=([%del-turf *] grit)  ~
-  ?~  turf.rock  ~
+  ?:  ?=([%set-terraquest *] grit)  `terraquest.grit
+  :: only %set-terraquest can change a null terraquest
+  ?:  ?=([%del-terraquest *] grit)  ~
+  ?~  terraquest.rock  ~
   :-  ~
-  =*  turf  u.turf.rock
-  =*  players  players.ephemera.turf
+  =*  terraquest  u.terraquest.rock
+  =*  players  players.ephemera.terraquest
   =?  players  &(?=(^ wen) ?=(^ src))
     ?.  (~(has by players) u.src)  players
     %+  ~(jab by players)  u.src
     |=  =player
     player(wake wen)
   ?-  -.grit
-    ?(%noop %wake)  turf
+    ?(%noop %wake)  terraquest
     ::
-    %set-name  turf(name.deed name.grit)
-    %set-back  turf(back.plot back.grit)
-    %set-autoconfirm-dinks  turf(autoconfirm-dinks.deed confirm.grit)
-    %size-turf
-      =.  turf  %=  turf
+    %set-name  terraquest(name.deed name.grit)
+    %set-back  terraquest(back.plot back.grit)
+    %set-autoconfirm-dinks  terraquest(autoconfirm-dinks.deed confirm.grit)
+    %size-terraquest
+      =.  terraquest  %=  terraquest
           offset.plot  offset.grit
           size.plot  size.grit
           ::
@@ -256,125 +256,125 @@
           |=  =player
           player(pos (clamp-pos pos.player offset.grit size.grit))
         ==
-      (fill-empty-space turf /grass)
+      (fill-empty-space terraquest /grass)
     ::
-    %add-form  (add-form turf +.grit)
-    %del-form  (del-form turf form-id.grit)
-    %add-shade  (add-shade turf +>.grit)
-    %del-shade  (del-shade turf +.grit)
-    %move-shade  (move-shade turf shade-id.grit pos.grit)
-    %cycle-shade  (cycle-shade turf +.grit)
-    %set-shade-var  (set-shade-var turf +.grit)
-    %set-shade-fx  (set-shade-fx turf +.grit)
-    %set-shade-effect  (set-shade-effect turf +.grit)
-    %set-shade-collidable  (set-shade-collidable turf +.grit)
-    %set-shade-form-id  (set-shade-form-id turf +.grit)
-    %set-default-perm  turf(default.perms.deed perm.grit)
+    %add-form  (add-form terraquest +.grit)
+    %del-form  (del-form terraquest form-id.grit)
+    %add-shade  (add-shade terraquest +>.grit)
+    %del-shade  (del-shade terraquest +.grit)
+    %move-shade  (move-shade terraquest shade-id.grit pos.grit)
+    %cycle-shade  (cycle-shade terraquest +.grit)
+    %set-shade-var  (set-shade-var terraquest +.grit)
+    %set-shade-fx  (set-shade-fx terraquest +.grit)
+    %set-shade-effect  (set-shade-effect terraquest +.grit)
+    %set-shade-collidable  (set-shade-collidable terraquest +.grit)
+    %set-shade-form-id  (set-shade-form-id terraquest +.grit)
+    %set-default-perm  terraquest(default.perms.deed perm.grit)
     %set-player-perm
-      turf(except.perms.deed (~(put by except.perms.deed.turf) ship.grit perm.grit))
+      terraquest(except.perms.deed (~(put by except.perms.deed.terraquest) ship.grit perm.grit))
     %del-player-perm
-      turf(except.perms.deed (~(del by except.perms.deed.turf) ship.grit))
+      terraquest(except.perms.deed (~(del by except.perms.deed.terraquest) ship.grit))
     ::
-    %set-gate  turf(gate.deed gate.grit)
-    %set-lunk  turf(lunk.deed lunk.grit)
+    %set-gate  terraquest(gate.deed gate.grit)
+    %set-lunk  terraquest(lunk.deed lunk.grit)
     %add-dink
-      =.  dinks.deed.turf
-        (~(put in dinks.deed.turf) portal-id.grit)
-      turf
+      =.  dinks.deed.terraquest
+        (~(put in dinks.deed.terraquest) portal-id.grit)
+      terraquest
     %del-dink
-      =.  dinks.deed.turf
-        (~(del in dinks.deed.turf) portal-id.grit)
-      turf
-    %add-portal  (add-portal turf for.grit at.grit)
-    %del-portal  (del-portal turf portal-id.grit)
+      =.  dinks.deed.terraquest
+        (~(del in dinks.deed.terraquest) portal-id.grit)
+      terraquest
+    %add-portal  (add-portal terraquest for.grit at.grit)
+    %del-portal  (del-portal terraquest portal-id.grit)
     %set-portal-outlet
-      %^  jab-by-portals  turf  portal-id.grit
+      %^  jab-by-portals  terraquest  portal-id.grit
       |=  =portal
       portal(outlet outlet.grit)
     %confirm-portal
-      %^  jab-by-portals  turf  portal-id.grit
+      %^  jab-by-portals  terraquest  portal-id.grit
       |=  =portal
       ?~  at.portal  portal
       portal(pending %.n)
     %revive-portal
-      %^  jab-by-portals  turf  portal-id.grit
+      %^  jab-by-portals  terraquest  portal-id.grit
       |=  =portal
       ?^  at.portal  portal
       portal(pending %.y)
     %portal-confirmed
-      %^  jab-by-portals  turf  from.grit
+      %^  jab-by-portals  terraquest  from.grit
       |=  =portal
       portal(at `at.grit, pending %.n)
     %portal-discarded
-      %^  jab-by-portals  turf  from.grit
+      %^  jab-by-portals  terraquest  from.grit
       |=  =portal
       portal(at ~, pending %.n)
     ::
     %chat
-      turf(chats.ephemera [chat.grit (scag 19 chats.ephemera.turf)])
+      terraquest(chats.ephemera [chat.grit (scag 19 chats.ephemera.terraquest)])
     %move
-      %^  jab-by-players  turf  ship.grit
+      %^  jab-by-players  terraquest  ship.grit
       |=  =player
       player(pos pos.grit)
     %face
-      %^  jab-by-players  turf  ship.grit
+      %^  jab-by-players  terraquest  ship.grit
       |=  =player
       player(dir dir.grit)
     %ping-player
-      turf
+      terraquest
     %set-avatar
-      %^  jab-by-players  turf  ship.grit
+      %^  jab-by-players  terraquest  ship.grit
       |=  =player
       player(avatar avatar.grit)
     %add-port-offer
-      =.  port-offers.deed.turf
-        (~(put by port-offers.deed.turf) ship.grit `from.grit)
-      turf
+      =.  port-offers.deed.terraquest
+        (~(put by port-offers.deed.terraquest) ship.grit `from.grit)
+      terraquest
     %nil-port-offer
-      =.  port-offers.deed.turf
-        (~(put by port-offers.deed.turf) ship.grit ~)
-      turf
+      =.  port-offers.deed.terraquest
+        (~(put by port-offers.deed.terraquest) ship.grit ~)
+      terraquest
     %del-port-offer
-      =.  port-offers.deed.turf
-        (~(del by port-offers.deed.turf) ship.grit)
-      turf
+      =.  port-offers.deed.terraquest
+        (~(del by port-offers.deed.terraquest) ship.grit)
+      terraquest
     %add-port-req
-      ?@  from.grit  turf
-      =.  port-reqs.deed.turf
-        (~(put by port-reqs.deed.turf) ship.grit [u.from.grit avatar.grit])
-      turf
+      ?@  from.grit  terraquest
+      =.  port-reqs.deed.terraquest
+        (~(put by port-reqs.deed.terraquest) ship.grit [u.from.grit avatar.grit])
+      terraquest
     %del-port-req
-      =.  port-reqs.deed.turf
-        (~(del by port-reqs.deed.turf) ship.grit)
-      turf
+      =.  port-reqs.deed.terraquest
+        (~(del by port-reqs.deed.terraquest) ship.grit)
+      terraquest
     %add-port-rec
-      =.  port-recs.deed.turf
-        (~(put ju port-recs.deed.turf) from.grit ship.grit)
-      turf
+      =.  port-recs.deed.terraquest
+        (~(put ju port-recs.deed.terraquest) from.grit ship.grit)
+      terraquest
     %del-port-rec
-      =.  port-recs.deed.turf
-        (~(del ju port-recs.deed.turf) from.grit ship.grit)
-      turf
+      =.  port-recs.deed.terraquest
+        (~(del ju port-recs.deed.terraquest) from.grit ship.grit)
+      terraquest
     %del-port-recs
-      =.  port-recs.deed.turf
-        (~(del by port-recs.deed.turf) from.grit)
-      turf
+      =.  port-recs.deed.terraquest
+        (~(del by port-recs.deed.terraquest) from.grit)
+      terraquest
     %add-player
       =.  players
         (~(put by players) ship.grit player.grit)
-      turf
+      terraquest
     %del-player
       =.  players
         (~(del by players) ship.grit)
-      turf
+      terraquest
     %add-invite
-      =.  invites.deed.turf
-        (~(put by invites.deed.turf) id.grit invite.grit)
-      turf
+      =.  invites.deed.terraquest
+        (~(put by invites.deed.terraquest) id.grit invite.grit)
+      terraquest
     %del-invite
-      =.  invites.deed.turf
-        (~(del by invites.deed.turf) id.grit)
-      turf
+      =.  invites.deed.terraquest
+        (~(del by invites.deed.terraquest) id.grit)
+      terraquest
   ==
 ::
 :: upgrades
@@ -388,17 +388,17 @@
 ++  rock-to-next
   |=  =rock:pold
   :+  *rock-v  stir-ids.rock
-  ?~  turf.rock  ~
+  ?~  terraquest.rock  ~
   :-  ~
-  (turf-to-next u.turf.rock)
-++  turf-to-next
-  |=  =turf:pold
-  ^-  ^turf
-  =/  players  (~(run by players.ephemera.turf) uplr)
-  =/  plot  (uplt plot.turf)
-  %=  turf
+  (terraquest-to-next u.terraquest.rock)
+++  terraquest-to-next
+  |=  =terraquest:pold
+  ^-  ^terraquest
+  =/  players  (~(run by players.ephemera.terraquest) uplr)
+  =/  plot  (uplt plot.terraquest)
+  %=  terraquest
     players.ephemera  players
-    deed  (uded deed.turf cave.plot.turf)
+    deed  (uded deed.terraquest cave.plot.terraquest)
     plot  plot
   ==
 ++  uplr
@@ -466,8 +466,8 @@
   =/  grit  +.g
   :-  *cur-grit-v
   ?+  -.grit  grit
-    %set-turf
-      grit(turf (turf-to-next turf.grit))
+    %set-terraquest
+      grit(terraquest (terraquest-to-next terraquest.grit))
     %add-form
       grit(form (ufrm form.grit))
     %move-shade

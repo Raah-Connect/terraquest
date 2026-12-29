@@ -3,14 +3,14 @@ import { useState } from 'stores/state.jsx';
 import * as api from 'lib/api.js';
 import { bind, getDateString, vec2 } from 'lib/utils';
 
-function Turf(props) {
-  if (!props.turf) return null;
+function TerraQuest(props) {
+  if (!props.terraquest) return null;
   const state = useState();
   return (
     <>
       <p>
-        {props.turf.size.x}x{props.turf.size.y}; offset:{' '}
-        {props.turf.offset.x}x{props.turf.offset.y}
+        {props.terraquest.size.x}x{props.terraquest.size.y}; offset:{' '}
+        {props.terraquest.offset.x}x{props.terraquest.offset.y}
       </p>
     </>
   );
@@ -20,15 +20,15 @@ function StateSummary() {
   const state = useState();
   const pos = () => state.player?.pos || vec2();
   const $pos = (p) => state.setPos(p);
-  function addTurf() {
-    state.fetchTurf(('' + Math.random()).substring(2, 8));
+  function addTerraQuest() {
+    state.fetchTerraQuest(('' + Math.random()).substring(2, 8));
   }
-  function subToTurf(patp) {
-    const turfId = '/pond/' + patp;
-    state.subToTurf(turfId);
-    state.$('currentTurfId', turfId);
+  function subToTerraQuest(patp) {
+    const terraquestId = '/pond/' + patp;
+    state.subToTerraQuest(terraquestId);
+    state.$('currentTerraQuestId', terraquestId);
   }
-  function unsubToTurfs() {
+  function unsubToTerraQuests() {
     api.unsubscribeToPool();
   }
 
@@ -58,45 +58,45 @@ function StateSummary() {
           use:bind={[() => state.scaleLog, (s) => state.setScaleLog]}
         />
       </div>
-      <h3>Current Turf:</h3>
-      <p>{state.currentTurfId}</p>
-      <Show when={state.e} fallback={<p>No current turf</p>}>
+      <h3>Current TerraQuest:</h3>
+      <p>{state.currentTerraQuestId}</p>
+      <Show when={state.e} fallback={<p>No current terraquest</p>}>
         {
           /* <p>
           {state.e.chats.length}
         </p> */
         }
-        <Turf id={state.currentTurfId} turf={state.e} />
+        <TerraQuest id={state.currentTerraQuestId} terraquest={state.e} />
       </Show>
       {
-        /* <h3>Turfs</h3>
+        /* <h3>TerraQuests</h3>
       <ul>
         <For each={Object.entries(state.ponds)}>{([id, pond], i) => (
           <li>
-            <Turf id={id} turf={pond.turf} />
+            <TerraQuest id={id} terraquest={pond.terraquest} />
           </li>
         )}</For>
       </ul> */
       }
       <ul>
         <li>
-          <button onClick={[subToTurf, our]}>sub to our</button>
+          <button onClick={[subToTerraQuest, our]}>sub to our</button>
         </li>
         <li>
-          <button onClick={[subToTurf, '~nec']}>sub to nec</button>
+          <button onClick={[subToTerraQuest, '~nec']}>sub to nec</button>
         </li>
         <li>
-          <button onClick={[subToTurf, '~bindev-midlev-mindyr']}>
+          <button onClick={[subToTerraQuest, '~bindev-midlev-mindyr']}>
             sub to bindev
           </button>
         </li>
         <li>
-          <button onClick={[subToTurf, '~fasdev-naltuc-ravteb']}>
+          <button onClick={[subToTerraQuest, '~fasdev-naltuc-ravteb']}>
             sub to fasdev
           </button>
         </li>
         <li>
-          <button onClick={unsubToTurfs}>unsub to turfs</button>
+          <button onClick={unsubToTerraQuests}>unsub to terraquests</button>
         </li>
       </ul>
       <input
@@ -104,7 +104,7 @@ function StateSummary() {
         placeholder='@p'
         name='join'
         onKeyDown={(e) => {
-          if (e.code == 'Enter') subToTurf(e.target.value);
+          if (e.code == 'Enter') subToTerraQuest(e.target.value);
         }}
       >
       </input>

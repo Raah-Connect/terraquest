@@ -4,11 +4,11 @@ import { useState } from 'stores/state';
 import { roundV } from 'lib/utils';
 
 export class Resizer extends Phaser.GameObjects.Container {
-  constructor(scene, turfId, strokeWidth = 8) {
+  constructor(scene, terraquestId, strokeWidth = 8) {
     const state = useState();
     super(scene, 0, 0);
     this.s = state;
-    this.turfId = turfId;
+    this.terraquestId = terraquestId;
     this.strokeWidth = strokeWidth;
     const [n, $n] = createStore(null);
     this.n = n;
@@ -99,7 +99,7 @@ export class Resizer extends Phaser.GameObjects.Container {
   }
 
   get t() {
-    return state.ponds[this.turfId]?.ether;
+    return state.ponds[this.terraquestId]?.ether;
   }
   get scale() {
     return state.scale * window.devicePixelRatio;
@@ -209,7 +209,7 @@ export class Resizer extends Phaser.GameObjects.Container {
   }
 
   saveN() {
-    this.s.resizeTurf(
+    this.s.resizeTerraQuest(
       this.offsetToTileOffset(this.nOffset),
       this.sizeToTileSize(this.nSize),
     );

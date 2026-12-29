@@ -8,7 +8,7 @@ import {
   onCleanup,
 } from 'solid-js';
 import { createStore, produce, reconcile, unwrap } from 'solid-js/store';
-import { getForm } from 'lib/turf.js';
+import { getForm } from 'lib/terraquest.js';
 import { bind, input, isTextInputFocused, jClone, vec2 } from 'lib/utils.js';
 import mapValues from 'lodash/mapValues';
 import isEqual from 'lodash/isEqual';

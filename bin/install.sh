@@ -37,7 +37,7 @@ sync() {
     rsync -r --copy-links --exclude-from=$EXCLUDE_FILE "${cdir}"/../switchboard-desk/* $DESK_DIR/
     rsync -r --copy-links --exclude-from=$EXCLUDE_FILE "${cdir}"/../desk/* $DESK_DIR/
     if [ "$GLOBBER" ]; then
-        rsync -r --copy-links "${cdir}"/../dist/* $DESK_DIR/turf
+        rsync -r --copy-links "${cdir}"/../dist/* $DESK_DIR/terraquest
     fi
 }
 
@@ -71,7 +71,7 @@ while getopts "wg" opt; do
 done
 
 if [ -z "$WATCH_MODE" ]; then
-    echo "Installing %turf to ${DESK_DIR}"
+    echo "Installing %terraquest to ${DESK_DIR}"
 
     # Now, issue commands to the ship.
     # First, we must ensure the ship is on.
@@ -95,7 +95,7 @@ if [ -z "$WATCH_MODE" ]; then
     lensa 'hood' "+hood/commit %$DESK"
 
     if [ "$GLOBBER" ]; then
-        lensd '-landscape!make-glob %globber /turf'
+        lensd '-landscape!make-glob %globber /terraquest'
         GLOBS="$PIER/.urb/put"
         GLOB=$(ls -t $GLOBS | head -1)
         TARGET_GLOBS="$cdir"/../globs/

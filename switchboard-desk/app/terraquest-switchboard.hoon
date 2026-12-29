@@ -17,7 +17,7 @@
 --
 %-  agent:dbug
 %+  verb  %.n
-=/  agent-name  %turf-switchboard
+=/  agent-name  %terraquest-switchboard
 =|  state=state-1
 ^-  agent:gall
 =<

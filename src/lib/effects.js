@@ -14,20 +14,20 @@ import {
   getShadeWithForm,
   getSpace,
   isThingCollidable,
-} from 'lib/turf.js';
+} from 'lib/terraquest.js';
 
-export function getEffectsByShadeId(turf, shadeId, trigger, opts = {}) {
-  const comp = getShadeWithForm(turf, shadeId);
-  return getEffectsByComp(turf, comp, trigger, opts);
+export function getEffectsByShadeId(terraquest, shadeId, trigger, opts = {}) {
+  const comp = getShadeWithForm(terraquest, shadeId);
+  return getEffectsByComp(terraquest, comp, trigger, opts);
 }
 
-export function getEffectsByComp(turf, comp, trigger, opts = {}) {
+export function getEffectsByComp(terraquest, comp, trigger, opts = {}) {
   if (!comp) return [];
   const fx = comp.fx || comp.form.fx;
   return fx.filter((reflex) => {
     return matchRootCondition({
       comp,
-      turf,
+      terraquest,
       ship: opts.ship || our,
       trigger,
       initId: opts.initId ?? null,
@@ -37,7 +37,7 @@ export function getEffectsByComp(turf, comp, trigger, opts = {}) {
 
 export function apCtx(ctx) {
   return {
-    turf: ctx.turf,
+    terraquest: ctx.terraquest,
     ship: ctx.ship,
     trigger: ctx.trigger,
     shadeId: ctx.comp.id,
@@ -115,7 +115,7 @@ export function matchTriggerCondition(ctx, ton) {
   switch (ton.type) {
     case 'bump': {
       if (ctx.comp.id === ctx.initId) return false;
-      const thing = getShadeWithForm(ctx.turf, ctx.comp.id);
+      const thing = getShadeWithForm(ctx.terraquest, ctx.comp.id);
       if (!thing) return false;
       return isThingCollidable(thing);
     }
@@ -174,9 +174,9 @@ export function trig(type, ...args) {
       };
     // fake triggers for convenience
     case 'step': {
-      const [turf, shadeId, collide, smooth] = args;
-      const shade = turf ? getShade(turf, shadeId) : null;
-      const start = turf ? vec2(turf.offset) : null;
+      const [terraquest, shadeId, collide, smooth] = args;
+      const shade = terraquest ? getShade(terraquest, shadeId) : null;
+      const start = terraquest ? vec2(terraquest.offset) : null;
       const end = shade?.pos || start;
       return trig('move', start, end, collide, smooth);
     }
@@ -296,7 +296,7 @@ export function newEffect() {
   return { type: 'noop', arg: null };
 }
 
-export function newEffectArg(type, turf) {
+export function newEffectArg(type, terraquest) {
   switch (type) {
     case 'list':
       return {
@@ -550,7 +550,7 @@ export function newFxFromTo() {
 //
 
 export function applyEffect(ctx, effect) {
-  const { turf, ship, trigger, shadeId, initId } = ctx;
+  const { terraquest, ship, trigger, shadeId, initId } = ctx;
   const defaultReturn = {
     roars: [{
       type: 'effect-' + effect.type,
@@ -596,7 +596,7 @@ export function applyEffect(ctx, effect) {
       }
     }
     case 'port': {
-      const portal = turf.portals[effect.arg];
+      const portal = terraquest.portals[effect.arg];
       if (!portal || !portal.at) return { roars: [], goals: [] };
       return {
         roars: [],
@@ -756,7 +756,7 @@ export function applyEffect(ctx, effect) {
       const { loc, msg } = effect.arg;
       const pos = resolveFxLoc(ctx, loc);
       if (!pos) return { roars: [], goals: [] };
-      const shadeIds = getShadeIds(ctx.turf, pos);
+      const shadeIds = getShadeIds(ctx.terraquest, pos);
       return {
         roars: [],
         goals: shadeIds.map((sid) => ({
@@ -860,11 +860,11 @@ export function resolveTarget(ctx, target) {
   const absTarget = absolutizeTarget(ctx, target);
   if (!absTarget) return null;
   if (absTarget.type === 'player') {
-    const player = ctx.turf.players[absTarget.arg];
+    const player = ctx.terraquest.players[absTarget.arg];
     if (!player) return null;
     return { ...absTarget, arg: player };
   } else {
-    const shade = getShade(ctx.turf, absTarget.arg);
+    const shade = getShade(ctx.terraquest, absTarget.arg);
     if (!shade) return null;
     return { ...absTarget, arg: shade };
   }
@@ -873,7 +873,7 @@ export function resolveTarget(ctx, target) {
 export function resolveItemTarget(ctx, target) {
   const shadeId = absolutizeItemTarget(ctx, target);
   if (shadeId == null) return null;
-  return getShade(ctx.turf, shadeId);
+  return getShade(ctx.terraquest, shadeId);
 }
 
 export function resolveFxOffset(ctx, offset) {
@@ -1099,7 +1099,7 @@ export function absolutizeItemTarget(ctx, target) {
 export function absolutizeTargetAtLoc(ctx, loc) {
   const pos = resolveFxLoc(ctx, loc);
   if (!pos) return null;
-  const space = getSpace(ctx.turf, pos);
+  const space = getSpace(ctx.terraquest, pos);
   if (!space) return null;
   if (space.shades.length) return space.shades[0];
   return space.tile; // may be null

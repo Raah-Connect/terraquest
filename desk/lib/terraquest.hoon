@@ -1,24 +1,24 @@
-/-  *turf
+/-  *terraquest
 /+  sprites
 |%
 ++  gen
   |%
-  ++  default-turf
+  ++  default-terraquest
     |=  [our=ship size=vec2 offset=svec2 av=(unit avatar)]
-    ^-  turf
-    =|  =turf
-    =.  turf  turf(size.plot size, offset.plot offset)
-    =/  mid-pos  (get-entry-pos turf)
-    =.  turf
-      %=  turf
+    ^-  terraquest
+    =|  =terraquest
+    =.  terraquest  terraquest(size.plot size, offset.plot offset)
+    =/  mid-pos  (get-entry-pos terraquest)
+    =.  terraquest
+      %=  terraquest
         skye.plot         default-skye
         :: spaces.plot         (fill-space size offset /grass)
-        players.ephemera  (~(put by players.ephemera.turf) our (new-player mid-pos av))
+        players.ephemera  (~(put by players.ephemera.terraquest) our (new-player mid-pos av))
         gate.deed         `0
       ==
-    =.  turf  (add-shade turf [mid-pos /gate 0])
-    =.  turf  (fill-empty-space turf /grass)
-    turf
+    =.  terraquest  (add-shade terraquest [mid-pos /gate 0])
+    =.  terraquest  (fill-empty-space terraquest /grass)
+    terraquest
   ++  default-skye
     ^-  skye
     %-  malt
@@ -243,23 +243,23 @@
 ::     spaces  [[pos space] spaces]
 ::   ==
 ++  fill-empty-space
-  |=  [=turf id=form-id]
-  ^-  ^turf
-  ?~  form=(~(gut by skye.plot.turf) id ~)  turf
-  ?.  =(%tile type.form)  turf
-  =*  spaces  spaces.plot.turf
-  =*  cave  cave.plot.turf
-  =*  shade-id  stuff-counter.plot.turf
-  =+  total=(mul size.plot.turf)
+  |=  [=terraquest id=form-id]
+  ^-  ^terraquest
+  ?~  form=(~(gut by skye.plot.terraquest) id ~)  terraquest
+  ?.  =(%tile type.form)  terraquest
+  =*  spaces  spaces.plot.terraquest
+  =*  cave  cave.plot.terraquest
+  =*  shade-id  stuff-counter.plot.terraquest
+  =+  total=(mul size.plot.terraquest)
   =|  count=@ud
-  |-  ^-  ^turf
+  |-  ^-  ^terraquest
   ?:  =(total count)
-    turf
+    terraquest
   =/  pos=svec2
-    :-  (sun:si (mod count x.size.plot.turf))
-    (sun:si (div count x.size.plot.turf))
-  =.  pos  (sum-svec2 pos offset.plot.turf)
-  =/  space  (get-space spaces.plot.turf pos)
+    :-  (sun:si (mod count x.size.plot.terraquest))
+    (sun:si (div count x.size.plot.terraquest))
+  =.  pos  (sum-svec2 pos offset.plot.terraquest)
+  =/  space  (get-space spaces.plot.terraquest pos)
   ?^  tile.space
     $(count +(count))
   =.  spaces  (~(put by spaces) pos space(tile `shade-id))
@@ -267,7 +267,7 @@
     %+  ~(put by cave)  shade-id
     [pos id 0 *husk-bits]
   =.  shade-id  +(shade-id)
-  $(count +(count), turf turf)
+  $(count +(count), terraquest terraquest)
 ++  spaces-to-grid  :: not used anymore
   |=  [=spaces os=off-size]
   ^-  grid
@@ -402,175 +402,175 @@
   ^-  space
   (~(gut by spaces) pos *space)
 ++  get-form
-  |=  [=turf =form-id]
+  |=  [=terraquest =form-id]
   ^-  (unit form)
-  (~(get by skye.plot.turf) form-id)
+  (~(get by skye.plot.terraquest) form-id)
 ++  get-form-type
-  |=  [=turf =form-id]
+  |=  [=terraquest =form-id]
   ^-  (unit form-type)
-  =/  form  (get-form turf form-id)
+  =/  form  (get-form terraquest form-id)
   ?~  form  ~
   `type.u.form
 ++  get-comp-by-shade-id
-  |=  [=turf =shade-id]
+  |=  [=terraquest =shade-id]
   ^-  (unit comp)
-  =/  shade  (~(get by cave.plot.turf) shade-id)
+  =/  shade  (~(get by cave.plot.terraquest) shade-id)
   ?~  shade  ~
-  (get-comp-by-shade turf shade-id u.shade)
+  (get-comp-by-shade terraquest shade-id u.shade)
 ++  get-comp-by-shade
-  |=  [=turf =shade-id =shade]
+  |=  [=terraquest =shade-id =shade]
   ^-  (unit comp)
-  =/  form  (get-form turf form-id.shade)
+  =/  form  (get-form terraquest form-id.shade)
   ?~  form  ~
   `[shade-id shade u.form]
 ++  jab-by-spaces
-  |=  [=turf pos=svec2 fun=$-(space space)]
-  ^-  ^turf
-  =.  spaces.plot.turf
-    %+  ~(put by spaces.plot.turf)
+  |=  [=terraquest pos=svec2 fun=$-(space space)]
+  ^-  ^terraquest
+  =.  spaces.plot.terraquest
+    %+  ~(put by spaces.plot.terraquest)
       pos
-    (fun (get-space spaces.plot.turf pos))
-  turf
+    (fun (get-space spaces.plot.terraquest pos))
+  terraquest
 ++  add-shade-id-to-space
-  |=  [=turf pos=svec2 =shade-id]
-  %^  jab-by-spaces  turf  pos
+  |=  [=terraquest pos=svec2 =shade-id]
+  %^  jab-by-spaces  terraquest  pos
   |=  =space
   space(shades [shade-id shades.space])
 ++  set-tile-at-space
-  |=  [=turf pos=svec2 tile=(unit shade-id)]
-  %^  jab-by-spaces  turf  pos
+  |=  [=terraquest pos=svec2 tile=(unit shade-id)]
+  %^  jab-by-spaces  terraquest  pos
   |=  =space
   space(tile tile)
 ++  jab-by-players
-  |=  [=turf =ship fun=$-(player player)]
-  ^-  ^turf
-  =*  players  players.ephemera.turf
+  |=  [=terraquest =ship fun=$-(player player)]
+  ^-  ^terraquest
+  =*  players  players.ephemera.terraquest
   =.  players
     ?.  (~(has by players) ship)  players
     (~(jab by players) ship fun)
-  turf
+  terraquest
 ++  jab-by-portals
-  |=  [=turf =portal-id fun=$-(portal portal)]
-  ^-  ^turf
-  =*  portals  portals.deed.turf
+  |=  [=terraquest =portal-id fun=$-(portal portal)]
+  ^-  ^terraquest
+  =*  portals  portals.deed.terraquest
   =.  portals
     ?.  (~(has by portals) portal-id)  portals
     (~(jab by portals) portal-id fun)
-  turf
+  terraquest
 ++  jab-by-shades
-  |=  [=turf id=shade-id fun=$-([=shade =form] shade)]
-  ^-  ^turf
-  =/  shade  (~(gut by cave.plot.turf) id ~)
-  ?~  shade  turf
-  =/  form  (get-form turf form-id.shade)
-  ?~  form  turf
-  =.  cave.plot.turf
-    %+  ~(put by cave.plot.turf)  id
+  |=  [=terraquest id=shade-id fun=$-([=shade =form] shade)]
+  ^-  ^terraquest
+  =/  shade  (~(gut by cave.plot.terraquest) id ~)
+  ?~  shade  terraquest
+  =/  form  (get-form terraquest form-id.shade)
+  ?~  form  terraquest
+  =.  cave.plot.terraquest
+    %+  ~(put by cave.plot.terraquest)  id
     (fun shade u.form)
-  turf
+  terraquest
 ::
 ++  perm-ok
   |=  [actual=perm needed=perm]
   ^-  ?
   (gte actual needed)
 ++  get-perm
-  |=  [=turf host=ship =ship]
+  |=  [=terraquest host=ship =ship]
   ^-  perm
   ?:  =(host ship)  %admin
-  ?~  perm=(~(get by except.perms.deed.turf) ship)
-    default.perms.deed.turf
+  ?~  perm=(~(get by except.perms.deed.terraquest) ship)
+    default.perms.deed.terraquest
   u.perm
 ++  has-perm
-  |=  [=turf host=ship =ship =perm]
+  |=  [=terraquest host=ship =ship =perm]
   ^-  ?
-  (perm-ok (get-perm turf host ship) perm)
+  (perm-ok (get-perm terraquest host ship) perm)
 ++  portal-is-lunk
-  |=  [=turf =portal-id]
+  |=  [=terraquest =portal-id]
   ^-  ?
-  =(`portal-id lunk.deed.turf)
+  =(`portal-id lunk.deed.terraquest)
 ++  portal-is-dink
-  |=  [=turf =portal-id]
+  |=  [=terraquest =portal-id]
   ^-  ?
-  (~(has in dinks.deed.turf) portal-id)
+  (~(has in dinks.deed.terraquest) portal-id)
 ++  get-gate-pos
-  |=  =turf
+  |=  =terraquest
   ^-  (unit svec2)
-  =*  gate  gate.deed.turf
+  =*  gate  gate.deed.terraquest
   ?~  gate  ~
-  =/  shade  (~(gut by cave.plot.turf) u.gate ~)
+  =/  shade  (~(gut by cave.plot.terraquest) u.gate ~)
   ?~  shade  ~
   `pos.shade
 ++  get-portal-outlet-pos
-  |=  [=turf =portal-id]
+  |=  [=terraquest =portal-id]
   ^-  (unit svec2)
-  =/  portal  (~(gut by portals.deed.turf) portal-id ~)
+  =/  portal  (~(gut by portals.deed.terraquest) portal-id ~)
   ?~  portal  ~
   ?~  outlet.portal
-    `(get-entry-pos turf)
-  =/  shade  (~(gut by cave.plot.turf) u.outlet.portal ~)
-  ?~  shade  `(get-entry-pos turf)
+    `(get-entry-pos terraquest)
+  =/  shade  (~(gut by cave.plot.terraquest) u.outlet.portal ~)
+  ?~  shade  `(get-entry-pos terraquest)
   `pos.shade
 ++  get-entry-pos
-  |=  =turf
+  |=  =terraquest
   ^-  svec2
-  %+  fall  (get-gate-pos turf)
-  %+  sum-svec2  offset.plot.turf
-  (sign-vec2 (div-vec2 size.plot.turf 2))
+  %+  fall  (get-gate-pos terraquest)
+  %+  sum-svec2  offset.plot.terraquest
+  (sign-vec2 (div-vec2 size.plot.terraquest 2))
 ++  is-husk-collidable
-  |=  [=turf =husk]
+  |=  [=terraquest =husk]
   ^-  ?
   ?^  collidable.husk
     u.collidable.husk
-  =/  form  (get-form turf form-id.husk)
+  =/  form  (get-form terraquest form-id.husk)
   ?~  form  %.n
   collidable.u.form
 ++  is-thing-collidable
-  |=  [=turf =thing]
+  |=  [=terraquest =thing]
   ^-  ?
   ?^  collidable.thing
     u.collidable.thing
   collidable.form.thing
 ::
 ++  get-shade-ids
-  |=  [=turf pos=svec2]
+  |=  [=terraquest pos=svec2]
   ^-  (list shade-id)
-  =/  space  (get-space spaces.plot.turf pos)
+  =/  space  (get-space spaces.plot.terraquest pos)
   ?~  tile.space
     shades.space
   [u.tile.space shades.space]
 ++  get-shades
-  |=  [=turf pos=svec2]
+  |=  [=terraquest pos=svec2]
   ^-  (list [shade-id shade])
-  =/  shade-ids  (get-shade-ids turf pos)
+  =/  shade-ids  (get-shade-ids terraquest pos)
   %+  murn  shade-ids
   |=  id=shade-id
-  =/  shade  (~(get by cave.plot.turf) id)
+  =/  shade  (~(get by cave.plot.terraquest) id)
   ?~  shade  ~
   `[id u.shade]
 ++  get-comps
-  |=  [=turf pos=svec2]
+  |=  [=terraquest pos=svec2]
   ^-  (list comp)
-  =/  shades  (get-shades turf pos)
+  =/  shades  (get-shades terraquest pos)
   %+  murn  shades
   |=  [=shade-id =shade]
-  =/  form  (get-form turf form-id.shade)
+  =/  form  (get-form terraquest form-id.shade)
   ?~  form  ~
   `[shade-id shade u.form]
 ::
 ++  get-collidable
-  |=  [=turf pos=svec2]
+  |=  [=terraquest pos=svec2]
   ^-  ?
-  =/  shade-ids  (get-shade-ids turf pos)
+  =/  shade-ids  (get-shade-ids terraquest pos)
   |-  ^-  ?
   ?~  shade-ids  %.n
-  =/  shade  (~(get by cave.plot.turf) i.shade-ids)
-  ?:  &(?=(^ shade) (is-husk-collidable turf +.u.shade))
+  =/  shade  (~(get by cave.plot.terraquest) i.shade-ids)
+  ?:  &(?=(^ shade) (is-husk-collidable terraquest +.u.shade))
     %.y
   $(shade-ids t.shade-ids)
 ++  get-collidable-for-shade
-  |=  [=turf pos=svec2]
-  ?:  (get-collidable turf pos)  %.y
-  %+  lien  ~(val by players.ephemera.turf)
+  |=  [=terraquest pos=svec2]
+  ?:  (get-collidable terraquest pos)  %.y
+  %+  lien  ~(val by players.ephemera.terraquest)
   |=  =player  ^-  ?
   =(pos pos.player)
 ++  get-fx
@@ -579,118 +579,118 @@
     fx.form.comp
   u.fx.comp
 ++  add-form
-  |=  [=turf spec=form-spec]
-  ^-  ^turf
-  =*  skye  skye.plot.turf
+  |=  [=terraquest spec=form-spec]
+  ^-  ^terraquest
+  =*  skye  skye.plot.terraquest
   =.  skye
     (~(put by skye) form-id.spec form.spec)
-  turf
+  terraquest
 ++  del-form
-  |=  [=turf =form-id]
-  ^-  ^turf
-  =/  form  (~(gut by skye.plot.turf) form-id ~)
-  =.  skye.plot.turf
-    (~(del by skye.plot.turf) form-id)
+  |=  [=terraquest =form-id]
+  ^-  ^terraquest
+  =/  form  (~(gut by skye.plot.terraquest) form-id ~)
+  =.  skye.plot.terraquest
+    (~(del by skye.plot.terraquest) form-id)
   =/  shades  [keep=*(list [shade-id shade]) del=*(list [shade-id svec2])]
   =.  shades
-    %+  roll  ~(tap by cave.plot.turf)
+    %+  roll  ~(tap by cave.plot.terraquest)
     |=  [[=shade-id =shade] =_shades]
     ?:  =(form-id form-id.shade)
       [keep.shades [[shade-id pos.shade] del.shades]]
     [[[shade-id shade] keep.shades] del.shades]
-  =.  cave.plot.turf  (malt keep.shades)
-  =.  turf
+  =.  cave.plot.terraquest  (malt keep.shades)
+  =.  terraquest
     %+  roll  del.shades
-    |=  [[=shade-id pos=svec2] =_turf]
-    (del-shade-from-space turf shade-id pos)
-  turf
+    |=  [[=shade-id pos=svec2] =_terraquest]
+    (del-shade-from-space terraquest shade-id pos)
+  terraquest
 ::
 :: resets husk-bits for tile - [offset collidable effects]
 :: does not verify form
 :: ++  del-tile
-::   |=  [=turf pos=svec2]
-::   ^-  ^turf
-::   %^  jab-by-spaces  turf  pos
+::   |=  [=terraquest pos=svec2]
+::   ^-  ^terraquest
+::   %^  jab-by-spaces  terraquest  pos
 ::   |=  =space  ^-  _space
 ::   space(tile ~)
 ::
 ++  add-shade
-  |=  [=turf spec=shade-spec]
-  ^-  ^turf
+  |=  [=terraquest spec=shade-spec]
+  ^-  ^terraquest
   =,  spec
-  =/  form-type  (get-form-type turf form-id)
-  ?~  form-type  turf
-  ?.  ?=(space-form-type u.form-type)  turf
-  =*  stuff-counter  stuff-counter.plot.turf
+  =/  form-type  (get-form-type terraquest form-id)
+  ?~  form-type  terraquest
+  ?.  ?=(space-form-type u.form-type)  terraquest
+  =*  stuff-counter  stuff-counter.plot.terraquest
   =/  new-husk=husk
     [form-id variation *husk-bits]
-  =.  cave.plot.turf
-    %+  ~(put by cave.plot.turf)
+  =.  cave.plot.terraquest
+    %+  ~(put by cave.plot.terraquest)
       stuff-counter
     [pos new-husk]
-  =.  turf
+  =.  terraquest
     ?:  =(%tile u.form-type)
-      (set-tile-at-space turf pos `stuff-counter)
-    (add-shade-id-to-space turf pos stuff-counter)
+      (set-tile-at-space terraquest pos `stuff-counter)
+    (add-shade-id-to-space terraquest pos stuff-counter)
   =.  stuff-counter  +(stuff-counter)
-  turf
+  terraquest
 ::
 ++  del-shade
-  |=  [=turf id=shade-id]
-  ^-  ^turf
-  =/  shade  (~(gut by cave.plot.turf) id ~)
-  ?~  shade  turf
-  =.  cave.plot.turf  (~(del by cave.plot.turf) id)
-  (del-shade-from-space turf id pos.shade)
+  |=  [=terraquest id=shade-id]
+  ^-  ^terraquest
+  =/  shade  (~(gut by cave.plot.terraquest) id ~)
+  ?~  shade  terraquest
+  =.  cave.plot.terraquest  (~(del by cave.plot.terraquest) id)
+  (del-shade-from-space terraquest id pos.shade)
 ::
 ++  del-shade-from-space
-  |=  [=turf id=shade-id pos=svec2]
-  ^-  ^turf
-  %^  jab-by-spaces  turf  pos
+  |=  [=terraquest id=shade-id pos=svec2]
+  ^-  ^terraquest
+  %^  jab-by-spaces  terraquest  pos
   |=  =space
   =?  space  =(tile.space `id)
     space(tile ~)
   space(shades (skip shades.space |=(sid=@ =(sid id))))
 ::
 ++  move-shade
-  |=  [=turf id=shade-id pos=svec2]
-  ^-  ^turf
-  =/  shade  (~(gut by cave.plot.turf) id ~)
-  ?~  shade  turf
-  =/  form-type  (get-form-type turf form-id.shade)
-  ?~  form-type  turf
-  ?.  ?=(space-form-type u.form-type)  turf
+  |=  [=terraquest id=shade-id pos=svec2]
+  ^-  ^terraquest
+  =/  shade  (~(gut by cave.plot.terraquest) id ~)
+  ?~  shade  terraquest
+  =/  form-type  (get-form-type terraquest form-id.shade)
+  ?~  form-type  terraquest
+  ?.  ?=(space-form-type u.form-type)  terraquest
   =/  old-pos  pos.shade
-  =.  cave.plot.turf
-    %+  ~(put by cave.plot.turf)  id
+  =.  cave.plot.terraquest
+    %+  ~(put by cave.plot.terraquest)  id
     shade(pos pos)
-  =.  turf  (del-shade-from-space turf id old-pos)
+  =.  terraquest  (del-shade-from-space terraquest id old-pos)
   ?:  =(%tile u.form-type)
-    (set-tile-at-space turf pos `id)
-  (add-shade-id-to-space turf pos id)
+    (set-tile-at-space terraquest pos `id)
+  (add-shade-id-to-space terraquest pos id)
 ::
 ++  cycle-shade
-  |=  [=turf id=shade-id amt=@ud]
-  ^-  ^turf
-  %^  jab-by-shades  turf  id
+  |=  [=terraquest id=shade-id amt=@ud]
+  ^-  ^terraquest
+  %^  jab-by-shades  terraquest  id
   |=  [=shade =form]  ^-  _shade
   shade(variation (mod (add amt variation.shade) (lent variations.form)))
 ++  set-shade-var
-  |=  [=turf id=shade-id variation=@ud]
-  ^-  ^turf
-  %^  jab-by-shades  turf  id
+  |=  [=terraquest id=shade-id variation=@ud]
+  ^-  ^terraquest
+  %^  jab-by-shades  terraquest  id
   |=  [=shade =form]  ^-  _shade
   shade(variation (mod variation (lent variations.form)))
 ++  set-shade-fx
-  |=  [=turf id=shade-id fax=(unit fx)]
-  ^-  ^turf
-  %^  jab-by-shades  turf  id
+  |=  [=terraquest id=shade-id fax=(unit fx)]
+  ^-  ^terraquest
+  %^  jab-by-shades  terraquest  id
   |=  [=shade =form]  ^-  ^shade
   shade(fx fax)
 ++  set-shade-effect
-  |=  [=turf id=shade-id root=root-condition eff=(unit effect)]
-  ^-  ^turf
-  %^  jab-by-shades  turf  id
+  |=  [=terraquest id=shade-id root=root-condition eff=(unit effect)]
+  ^-  ^terraquest
+  %^  jab-by-shades  terraquest  id
   |=  [=shade =form]  ^-  ^shade
   =/  fax=fx  (fall fx.shade ~)
   =/  index
@@ -708,31 +708,31 @@
     (snap fax u.index [root u.eff])
   shade(fx `fax)
 ++  set-shade-collidable
-  |=  [=turf id=shade-id collidable=(unit ?)]
-  ^-  ^turf
-  %^  jab-by-shades  turf  id
+  |=  [=terraquest id=shade-id collidable=(unit ?)]
+  ^-  ^terraquest
+  %^  jab-by-shades  terraquest  id
   |=  [=shade =form]  ^-  _shade
   shade(collidable collidable)
 ++  set-shade-form-id
-  |=  [=turf id=shade-id =form-id]
-  ^-  ^turf
-  %^  jab-by-shades  turf  id
+  |=  [=terraquest id=shade-id =form-id]
+  ^-  ^terraquest
+  %^  jab-by-shades  terraquest  id
   |=  [=shade =form]  ^-  _shade
   [pos.shade form-id 0 *husk-bits]
 ++  add-portal
-  |=  [=turf for=turf-id at=(unit portal-id)]
-  ^-  ^turf
-  =/  portals  portals.deed.turf
-  %=  turf
+  |=  [=terraquest for=terraquest-id at=(unit portal-id)]
+  ^-  ^terraquest
+  =/  portals  portals.deed.terraquest
+  %=  terraquest
     portals.deed
-      %+  ~(put by portals)  stuff-counter.plot.turf
+      %+  ~(put by portals)  stuff-counter.plot.terraquest
       [~ for at pending=%.y]
-    stuff-counter.plot  +(stuff-counter.plot.turf)
+    stuff-counter.plot  +(stuff-counter.plot.terraquest)
   ==
 ++  del-portal
-  |=  [=turf from=portal-id]
-  ^-  ^turf
-  %=  turf
-    portals.deed  (~(del by portals.deed.turf) from)
+  |=  [=terraquest from=portal-id]
+  ^-  ^terraquest
+  %=  terraquest
+    portals.deed  (~(del by portals.deed.terraquest) from)
   ==
 --

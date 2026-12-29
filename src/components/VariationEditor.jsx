@@ -8,7 +8,7 @@ import {
 } from 'solid-js';
 import { createStore, produce, reconcile } from 'solid-js/store';
 import { autofocus, bind, bindNum, hexToInt, intToHex } from 'lib/utils.js';
-import { getSpriteFps } from 'lib/turf.js';
+import { getSpriteFps } from 'lib/terraquest.js';
 import { useState } from 'stores/state.jsx';
 import SmallButton from '@/SmallButton.jsx';
 import UploadButton from '@/UploadButton.jsx';

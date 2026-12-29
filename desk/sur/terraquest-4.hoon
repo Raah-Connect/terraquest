@@ -1,11 +1,11 @@
-/-  turf-3
+/-  terraquest-3
 :: util from rally-desk
 /+  vita-client, *util
 |%
-+$  turf-id  [=ship =path]
++$  terraquest-id  [=ship =path]
 +$  form-id  path
 +$  shade-id  @ud
-+$  dest  [for=turf-id at=portal-id]
++$  dest  [for=terraquest-id at=portal-id]
 +$  vec2  [x=@ud y=@ud]
 +$  svec2  [x=@sd y=@sd]
 +$  dir  ?(%right %up %left %down)
@@ -16,8 +16,8 @@
 +$  off-size  [offset=svec2 size=vec2]
 +$  tl-br  [tl=svec2 br=svec2]
 ::
-+$  turf
-  $+  turf
++$  terraquest
+  $+  terraquest
   $:  =ephemera
       =deed
       =plot
@@ -48,7 +48,7 @@
   ==
 ::
 +$  deed
-  $:  name=$~('Main Turf' @t)
+  $:  name=$~('Main TerraQuest' @t)
       =invites
       =perms
       =portals
@@ -71,17 +71,17 @@
 +$  portal-id  shade-id
 +$  portal
   $:  shade-id=(unit shade-id)  :: the shade that triggers the portal
-      for=turf-id
+      for=terraquest-id
       at=(unit portal-id)  :: the portal on the other side
   ==
 +$  port-reqs  (map ship [=portal-id =avatar])
 +$  port-recs  (jug portal-id ship)
 +$  port-offers  (map ship portal-id)
-+$  port-offer  [for=turf-id =via]
++$  port-offer  [for=terraquest-id =via]
 ::
 :: via is weird because I wanted to pack more info into a unit
 :: but I didn't want to break interface
-+$  via  $@(?(~ invite-id) [~ u=[of=turf-id from=portal-id at=portal-id]])
++$  via  $@(?(~ invite-id) [~ u=[of=terraquest-id from=portal-id at=portal-id]])
 :: links between planets and stars
 :: lunk = uplink
 :: dink = downlink
@@ -173,9 +173,9 @@
 +$  effect
   $%  [%list serial=fx-serial effects=(list effect)]
       ::  [%sleep ms=@ud]  :: if this appears in a list, don't run the rest of the list until the sleep is done
-      [%port =portal-id]  :: port player to turf
+      [%port =portal-id]  :: port player to terraquest
       :: todo: migrate [%jump to] -> [%move %user %absolute to]
-      [%jump to=svec2]  :: move player in turf
+      [%jump to=svec2]  :: move player in terraquest
       [%read note=@t]  :: show dialog box
       [%swap with=form-id]  :: for opening/closing doors
       [%seem var=@ud]  :: display item variation
@@ -285,25 +285,25 @@
     %del-form  (~(del by sky) form-id.grit)
   ==
 ++  uvtr
-  |=  vtr=avatar:turf-3
+  |=  vtr=avatar:terraquest-3
   ^-  avatar
   `vtr(things (turn things.vtr utng), thing.body (utng thing.body.vtr))
 ++  utng
-  |=  tng=thing:turf-3
+  |=  tng=thing:terraquest-3
   ^-  thing
   tng(form (ufrm form.tng))
 ++  ufrm
-  |=  frm=form:turf-3
+  |=  frm=form:terraquest-3
   ^-  form
   frm(variations (turn variations.frm (curr uluk offset.frm)), |3 |4.frm)
 ++  uluk
-  |=  [luk=luuk:turf-3 offset=svec2]
+  |=  [luk=luuk:terraquest-3 offset=svec2]
   ^-  luuk
   ?~  luk  ~
   :-  ~
   :^  deep.u.luk  offset  ~  (uspr sprite.u.luk)
 ++  uspr
-  |=  spr=sprite:turf-3
+  |=  spr=sprite:terraquest-3
   ^-  sprite
   ?@  spr  spr
   :+  -.spr  ~  +.spr

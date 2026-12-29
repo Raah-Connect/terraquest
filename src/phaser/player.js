@@ -27,19 +27,19 @@ import {
   getVariationWithDir,
   pickVariationWithDir,
   spriteNameWithDir,
-} from 'lib/turf.js';
+} from 'lib/terraquest.js';
 import { moveTheThing } from './move.js';
 
 export class Player extends Phaser.GameObjects.Container {
-  constructor(scene, turfId, patp, load) {
+  constructor(scene, terraquestId, patp, load) {
     const state = useState();
-    const turf = () => state.ponds[turfId]?.ether;
-    const player = () => turf()?.players[patp];
+    const terraquest = () => state.ponds[terraquestId]?.ether;
+    const player = () => terraquest()?.players[patp];
     const pos = vec2(player()?.pos || 0).scale(tileFactor);
     super(scene, pos.x, pos.y);
     this.cam = this.scene.cameras.main;
     this.s = state;
-    this.turf = turf;
+    this.terraquest = terraquest;
     this.player = player;
     this.actionQueue = [];
     this.speechBubbleText = ''; //This variable is probably redundant, and could be removed, assigning directly to speechBubbleTextContainer.text instead. However, when I tried this once, it mysteriously broke.
@@ -102,7 +102,7 @@ export class Player extends Phaser.GameObjects.Container {
   }
 
   get t() {
-    return this.turf();
+    return this.terraquest();
   }
 
   get p() {
