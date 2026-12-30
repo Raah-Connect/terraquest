@@ -1,9 +1,9 @@
 :~  title+'TerraQuest'
     info+'Build a world with your friends, explore, and hang out.'
     color+0x1f.843c
-    image+'https://raw.githubusercontent.com/Raah-Connect/terraquest/main/public/logo-big.png'
+    image+'/apps/terraquest/img/terraquest-logo.png'
     base+'terraquest'
-    glob-ames+[~ranteg-finpun-ragmes-tadtuc--lacwyn-fitser-rigder-samzod 0v3.om309.8l6fj.fhd9q.ldbuj.4p5pc]
+    glob-ames+[~ranteg-finpun-ragmes-tadtuc--lacwyn-fitser-rigder-samzod 0v8b2sq.veqnq.b6p26.hhj8d.rj1bv]
     version+[0 0 1]
     website+'https://github.com/Raah-Connect/terraquest'
     license+'Prosperity Public License 3.0.0'
