@@ -36,6 +36,7 @@ import {
 } from 'lib/terraquest.js';
 import { extractPlayerSprites, extractSkyeSprites } from 'lib/terraquest.js';
 import { getEffectsByShadeId, newFxRootCondition, trig } from 'lib/effects.js';
+import { createChickenScene, loadChicken } from './chickenScene.js';
 import { Player } from './player.js';
 import { Shade } from './shade.js';
 import { Preview } from './preview.js';
@@ -441,6 +442,8 @@ export function startPhaser(_owner, _container) {
       console.log('container', container.clientWidth, container.clientHeight);
       var config = {
         type: Phaser.AUTO,
+        // Load sprites directly from the ship. The page CSP excludes blob URLs.
+        loader: { imageLoadType: "HTMLImageElement" },
         // type: Phaser.CANVAS,
         parent: container,
         width: ~~container.clientWidth || 500,
@@ -472,7 +475,7 @@ export function startPhaser(_owner, _container) {
       }
 
       function preload() {
-        console.log('preload');
+        loadChicken(this);
         this.load.audio('ping', ['audio/ping.mp3']);
         this.load.audio('ring', ['audio/ring.mp3']);
         this.load.audio('join', ['audio/join.mp3']);
@@ -687,7 +690,14 @@ export function startPhaser(_owner, _container) {
         });
       }
 
-      function update() {
+      function update(_time, delta) {
+        if (stand && player && this.textures.exists('lightning-chicken')) {
+          if (this.chickenLayer !== stand) {
+            this.chickenLayer = stand;
+            this.updateChicken = createChickenScene(this, stand, state);
+          }
+          this.updateChicken(delta, player, players);
+        }
         const now = Date.now();
         const dt = now - updateTime;
         updateTime = now;
